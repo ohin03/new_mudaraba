@@ -60,7 +60,7 @@ interface Props {
 const tierBadge = (ratio: string) => {
     if (ratio === "100") return <Badge variant="success">Tier 100% · Full</Badge>;
     if (ratio === "80") return <Badge variant="warning">Tier 80% · Reduced</Badge>;
-    return <Badge variant="info">Tier 60% · Lowest</Badge>;
+    return <Badge variant="info">Tier {ratio}% · Custom</Badge>;
 };
 
 export default function InvestorShow({ investor, stats, recentTransactions, recentProfit }: Props) {

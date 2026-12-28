@@ -45,7 +45,7 @@ interface Props {
 const tierBadge = (ratio: string) => {
     if (ratio === "100") return <Badge variant="success">Tier 100%</Badge>;
     if (ratio === "80") return <Badge variant="warning">Tier 80%</Badge>;
-    return <Badge variant="info">Tier 60%</Badge>;
+    return <Badge variant="info">Tier {ratio}%</Badge>;
 };
 
 const statusBadge = (status: string) => {
@@ -94,7 +94,7 @@ export default function InvestorsIndex({ investors, filters }: Props) {
                     </div>
                     <div>
                         <h1 className="font-display text-2xl font-bold tracking-tight">Investors</h1>
-                        <p className="text-sm text-muted">{investors.total} total investors across 3 deed tiers</p>
+                        <p className="text-sm text-muted">{investors.total} total investors across all deed tiers</p>
                     </div>
                 </div>
 

@@ -18,7 +18,7 @@ class Investor extends Model
     use HasFactory, SoftDeletes;
 
     protected $casts = [
-        'deed_ratio' => 'string',   // stored as enum string for portability
+        'deed_ratio' => 'string',   // whole percent 1–100, stored as string
         'start_profit_month' => 'date',
         'end_profit_month' => 'date',
     ];
@@ -63,7 +63,7 @@ class Investor extends Model
     }
 
     /**
-     * Convenience: deed ratio as a float (1.0 / 0.8 / 0.6) for profit calcs.
+     * Convenience: deed ratio as a float (e.g. 1.0 / 0.8 / 0.75) for profit calcs.
      */
     public function deedRatioFloat(): float
     {

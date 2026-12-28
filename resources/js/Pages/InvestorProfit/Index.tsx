@@ -64,7 +64,7 @@ interface Props {
 const tierBadge = (ratio: string) => {
     if (ratio === "100") return <Badge variant="success">100%</Badge>;
     if (ratio === "80") return <Badge variant="warning">80%</Badge>;
-    return <Badge variant="info">60%</Badge>;
+    return <Badge variant="info">{ratio}%</Badge>;
 };
 
 export default function InvestorProfitIndex({ month, monthLabel, grid, totals, retained, isCalculated, canEdit }: Props) {
