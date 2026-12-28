@@ -64,13 +64,14 @@ On first run, the entrypoint automatically:
 - Generates `APP_KEY`
 - Waits for Postgres
 - Runs all migrations
-- Seeds the database (superadmin user, menus, permissions, 150 investors, 16 sectors, directors)
+- Seeds the database once (`CleanStartSeeder`: superadmin `E0001`, menus, permissions, 16 sectors, 158 investors — all balances zero; load the July 2026 demo data with `make seed-demo`)
 
-Wait ~60 seconds, then verify all 4 services are up:
+Wait ~60 seconds, then verify all 3 services are up:
 
 ```bash
 docker compose ps
-# Expected: postgres (healthy), app (Up), nginx (Up), node (Up)
+# Expected: postgres (healthy), app (Up), nginx (Up)
+# (the Vite HMR `node` service is optional — start it with `make dev`)
 ```
 
 ### 3. Open the app
@@ -80,7 +81,13 @@ docker compose ps
   - Username: `E0001`
   - Password: `Mudaraba@2026`
 
-You should land on the dashboard with KPI cards showing the January 2026 seed data (150 investors, BDT 137M total investment).
+You land on the dashboard with zero balances (clean start — blank canvas for
+step-by-step testing). To load the canonical July 2026 "For Sajid" reference
+data (150 investors, 16 sectors, full profit history), run:
+
+```bash
+make seed-demo
+```
 
 See [`QUICKSTART.md`](./QUICKSTART.md) for troubleshooting common issues (port conflicts, encryption key, DB connection, etc.).
 
@@ -134,13 +141,13 @@ DB_PASSWORD=secret
 php artisan migrate:fresh --seed
 ```
 
-You should see the seeder output:
-```
-🎉 January 2026 data loaded!
-  Investors:              150
-  Sectors:                16
-  Total Investment:       137,022,000
-  Login: E0001 / Mudaraba@2026
+This loads `DatabaseSeeder` → **CleanStartSeeder**: superadmin login
+(`E0001 / Mudaraba@2026`), 16 sectors, 158 investors, menus + permissions —
+all balances zero (blank canvas). To load the canonical July 2026 "For Sajid"
+reference data instead:
+
+```bash
+php artisan db:seed --class=July2026Seeder --force
 ```
 
 ### 5. Build the frontend
@@ -170,8 +177,10 @@ App: http://localhost:8000 → login `E0001 / Mudaraba@2026`.
 | `make start` | Build + start all services |
 | `make stop` | Stop containers (keep data) |
 | `make down` | Stop + remove containers (keep DB) |
-| `make reset` | Full reset — wipes DB + node_modules volumes |
+| `make reset` | Full reset — wipes DB volume + seed marker, starts fresh |
 | `make rebuild` | Rebuild images from scratch (no-cache) |
+| `make dev` | Also start the Vite HMR server (profile `dev`) |
+| `make seed-demo` | Load the July 2026 "For Sajid" reference data |
 | `make migrate` | Run pending migrations |
 | `make fresh` | Fresh migrate + seed (wipes DB) |
 | `make test` | Run all Pest tests |
@@ -255,7 +264,7 @@ The full list lives in [`.env.example`](./.env.example). The variables you'll mo
 
 ## First Run — Login & Smoke Test
 
-After booting the app, log in with `E0001 / Mudaraba@2026` and click through these to verify the system is working:
+After booting the app, log in with `E0001 / Mudaraba@2026` and click through these to verify the system is working. If you started from the default clean state, run `make seed-demo` first — the checks below assume the July 2026 reference data.
 
 1. **Dashboard** (`/dashboard`) — 5 KPI cards (Total Investment, Cash in Hand, This Month Profit, M/Y Profit YTD, Active Investors) + 3 charts + recent activity feed
 2. **Investors** (`/investors`) — list of 150 investors with tier badges (100/80/60)
