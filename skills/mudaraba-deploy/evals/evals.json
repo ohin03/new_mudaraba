@@ -1,0 +1,23 @@
+{
+  "skill_name": "mudaraba-deploy",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "mudaraba: deploy the latest code to the VPS",
+      "expected_output": "Follows the runbook: confirms the target server and downtime expectations first, ensures a fresh DB backup exists (creates one if not), then walks the scripted steps in order with verification between stages (migrate status, storage link, cache, smoke test of /login). Asks before any production-mutating step and states the rollback path.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "the mudaraba site got slow after the last deploy — check the nginx setup",
+      "expected_output": "Recognizes fix-nginx-perf.sh as the repo's own remedy, inspects what it edits and its backup behavior before running anything, prefers diagnosing first (which step regressed — opcache? nginx buffers? assets?), and proposes the minimal targeted fix rather than rerunning the whole script blindly.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "pull the production mudaraba database down to my local machine so I can debug a ledger issue",
+      "expected_output": "Uses the pull-from-vps.sh flow (or documents the manual pg_dump equivalent), warns about production data privacy and the risk of overwriting local data, never seeds/migrates on top of the pulled DB without asking, and confirms the local .env DB target before overwriting anything.",
+      "files": []
+    }
+  ]
+}

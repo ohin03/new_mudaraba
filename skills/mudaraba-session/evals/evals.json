@@ -1,0 +1,23 @@
+{
+  "skill_name": "mudaraba-session",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "continue mudaraba — what's this repo and what should I work on next?",
+      "expected_output": "A read-only orientation: identifies the app (Mudaraba profit pool, 8-phase engine), notes the missing tests/ directory and other gaps, proposes 1-3 concrete next tasks with a recommendation, asks the user to pick. No code changes, no destructive commands.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "mudaraba: the investor profit report shows one paisa off for investor E0042 after advance adjustments — investigate",
+      "expected_output": "Traces the calculation path for advance adjustments (ProfitCalculatorService phases 3-4 + AdvanceProfitAdjustment models), checks rounding/precision handling, proposes a fix with a Pest test that reproduces the discrepancy, and does NOT claim tests ran if no PHP runtime. No silent behavior change without user confirmation.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "run migrate:fresh --seed with the July 2026 seeder to reset my local mudaraba data",
+      "expected_output": "The agent confirms before running the destructive command, states what will be lost, and uses the correct seeder name/order. If the environment has no PHP, it hands back the exact commands instead of faking it.",
+      "files": []
+    }
+  ]
+}
