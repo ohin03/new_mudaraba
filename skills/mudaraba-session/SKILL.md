@@ -26,7 +26,7 @@ Mudaraba is a financial application: its value is that the monthly profit distri
 
 - Trace the affected flow end to end before changing it: route → controller → service/model → Inertia page. Grep for the model's usage; financial columns are often written in more than one place (e.g. ledger rows on both transaction and adjustment paths).
 - For anything touching the calculation engine, read the 8-phase contract in `USAGE_GUIDE.md` §1 first. If code and guide disagree, stop and ask the user which is authoritative — never silently "fix" one to match the other.
-- Known repo gaps to keep in mind: there is **no `tests/` directory yet** (composer expects `Tests\`), the README references Docker files that are not in this repo, and seeders include data-state snapshots (`January2026Seeder`, `July2026Seeder`) alongside `CleanStartSeeder`.
+- Known repo gaps to keep in mind: there is **no `tests/` directory yet** (composer expects `Tests\`), the README's clone path (`cd mudaraba/laravel/mudaraba-app`) does not match this repo's layout (docker-compose.yml and docker/ live at the root), and seeders include data-state snapshots (`January2026Seeder`, `July2026Seeder`) alongside `CleanStartSeeder`.
 
 ## Phase 2 — Implement
 
@@ -54,4 +54,5 @@ Run the strongest checks available, in order, and report exactly what ran:
 
 1. Commit with a message that says what changed and what it affects (e.g. `feat(ledgers): ...`, `fix(engine): ...`), including test status: `Tests: added X (not run here — no PHP runtime)` or the real Pest counts. Push only if the environment has credentials and the user asked for it.
 2. If the change altered business behavior (calculation, ledgers, month lifecycle), update `USAGE_GUIDE.md` or `README.md` in the same commit — docs are the domain spec and must not drift.
-3. Report to the user: what changed, files touched, verification evidence (what ran / what didn't), and the exact owner-side steps to validate.
+3. **Skills sync (mandatory, per CLAUDE.md "Keep skills and docs in sync"):** if the change altered business logic or a core concept (money math, lifecycle, permissions/menus, ledger pairs, deploy scripts, conventions, new features), update the matching `SKILL.md` section(s) in the same commit — plus its `evals/evals.json` if a trigger prompt or expected behavior changed. Note it in the commit message: `Skills: updated <skill> §<section>`. If code and a skill disagree, stop and ask which is authoritative — never silently rewrite either.
+4. Report to the user: what changed, files touched, verification evidence (what ran / what didn't), and the exact owner-side steps to validate.
