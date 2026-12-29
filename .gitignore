@@ -33,3 +33,6 @@ yarn-error.log
 
 # NOTE: /public/build is intentionally TRACKED — the VPS deploys pre-built
 # frontend assets and does not need to run `npm run build`.
+
+# runtime marker: entrypoint uses it to skip first-run seeding
+storage/app/.seeded
