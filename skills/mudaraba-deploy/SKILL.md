@@ -54,6 +54,15 @@ Ask (if not already known): which server, is this first install or an update, an
 1. Never restore over the live DB directly. `pg_restore` into a **scratch database** first, verify (table count, investor rows, latest monthly profit summary matches the dump's date), then swap with the user's confirmation.
 2. `pull-from-vps.sh` also pulls the live `.env` down in plaintext — handle `env-from-vps.txt` carefully and don't commit it.
 
+## Mode F — Full business-data reset (keep logins)
+
+`reset-production.sh` (on the VPS, one-time) or directly `php artisan mudaraba:reset-business-data` — wipes **all** business data (investors, sectors, directors, transactions, due-ledger balances, monthly profits, retained earnings, adjustments, audit trail) and keeps **users/employees/menus/permissions** untouched, so every existing login keeps working. New master records start from ID 1 again (i01, …). This is the tool when the user says "start over / brand-new installation" — **it is not** `CleanStartSeeder` (that one also wipes users and re-seeds 158 investors + 16 sectors; it exists for dev only) and not the Month Reset page (single-month calculation delete).
+
+1. Confirm scope explicitly: everything business-side goes, logins stay. Get a fresh dump first (Mode D) — the command takes its own `pg_dump` copy into `storage/app/private/backups/` when `pg_dump` is available, and **refuses to run** without one unless `--skip-backup` is passed.
+2. Run on the VPS: `bash reset-production.sh` (pulls code via `vps-pull-deploy.sh`, dumps to `/root/mudaraba-backups/`, resets, smoke-checks) — or SSH + `php artisan mudaraba:reset-business-data --force` after a manual dump.
+3. The command prints a per-table verification report and **fails loudly** if any business table is not empty or a preserved table changed; it writes a `reset_business_data` audit entry (entity `system`) with a full row-count snapshot as `before_data`.
+4. Dashboard KPIs are cached for 5 minutes — the command flushes the cache itself; if the browser still shows old numbers, hard-refresh.
+
 ## Smoke test (after any deploy/nginx work)
 
 1. `curl https://<domain>/up` → 200 (Laravel health endpoint).

@@ -197,7 +197,9 @@ App: http://localhost:8000 → login `E0001 / Mudaraba@2026`.
 | `make serve` | **Fast** dev server (opcache + 4 workers) at :8000 — `PORT=8081 make serve` to change |
 | `bash scripts/serve-dev.sh --port=8081` | Same, without make |
 | `php artisan serve` | Plain dev server at :8000 (slow — no opcache, single worker; see Troubleshooting) |
-| `php artisan migrate:fresh --seed` | Wipe + migrate + seed |
+| `php artisan migrate:fresh --seed` | Wipe + migrate + seed (dev — also wipes users) |
+| `php artisan mudaraba:reset-business-data` | Production-safe reset: wipes business data, keeps users/logins (see USAGE_GUIDE "Starting Over") |
+| `bash reset-production.sh` | VPS one-shot: backup → reset → smoke check |
 | `php artisan test` | Run all Pest tests |
 | `php artisan test --filter=AuditLogTest` | Run a single test file |
 | `vendor/bin/pint` | Run Pint formatter |

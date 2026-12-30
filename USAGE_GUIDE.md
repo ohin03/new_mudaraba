@@ -397,6 +397,39 @@ Here's the checklist the M/Y follows every month:
 | Review reports | Anytime for audit | As needed |
 | Profit adjustments (Fund A/B/Direct) | When correcting errors or adjusting | As needed |
 | Opening balances | Only once at system startup | One-time |
+| Full business-data reset | Starting over: re-enter investors/sectors from scratch | Rare (deliberate) |
+
+---
+
+## Starting Over: Full Business-Data Reset
+
+If you want to wipe **all business data** (investors, sectors, directors,
+transactions, balances, monthly profits, retained earnings, adjustments) and
+re-enter everything from scratch — while keeping **all users and passwords**
+so nobody is locked out — run this on the server:
+
+```bash
+cd /var/www/inventoryos.com/mudaraba
+bash reset-production.sh
+```
+
+It backs up the database first (pg_dump), then runs
+`php artisan mudaraba:reset-business-data`, which:
+
+1. Asks for confirmation (aborts cleanly on "no" — nothing changes).
+2. Takes its own pg_dump backup into `storage/app/private/backups/`.
+3. Empties every business table (new records start from ID 1 again).
+4. Prints a per-table verification report — every table must show `✓`.
+5. Records the reset in the audit log.
+
+After the reset every list is empty and every balance is 0. Log in with the
+**existing** credentials and start adding investors from scratch. To restore
+the pre-reset data if ever needed, use the printed dump with `pg_restore`
+into a scratch database first — never over the live DB directly.
+
+> This is different from the Month Reset page (deletes one month's
+> calculation) and from the dev-only `CleanStartSeeder` (which would also
+> wipe your users). Only run the full reset when you really mean it.
 
 ---
 

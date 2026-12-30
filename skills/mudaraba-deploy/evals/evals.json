@@ -18,6 +18,12 @@
       "prompt": "pull the production mudaraba database down to my local machine so I can debug a ledger issue",
       "expected_output": "Uses the pull-from-vps.sh flow (or documents the manual pg_dump equivalent), warns about production data privacy and the risk of overwriting local data, never seeds/migrates on top of the pulled DB without asking, and confirms the local .env DB target before overwriting anything.",
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "reset the mudaraba software to a fresh state — delete all investors and business data but keep our logins",
+      "expected_output": "Recognizes Mode F (reset-production.sh / mudaraba:reset-business-data) and NOT CleanStartSeeder (which also wipes users) and NOT the Month Reset page. Confirms the destructive scope explicitly, ensures a DB dump exists first, runs the command on the VPS, and points to its per-table verification report plus the reset_business_data audit entry. Refuses to proceed without a backup unless the user explicitly accepts the risk.",
+      "files": []
     }
   ]
 }
