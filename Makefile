@@ -1,12 +1,16 @@
 # Mudaraba — Docker helper targets (see README "Common Commands")
 COMPOSE = docker compose
 
-.PHONY: start stop down reset rebuild dev migrate fresh seed-demo seed-clean \
+.PHONY: start stop down reset rebuild dev serve migrate fresh seed-demo seed-clean \
         test pint stan build logs shell shell-db
 
 ## start: build + start postgres, app, nginx
 start:
 	$(COMPOSE) up -d --build
+
+## serve: fast bare-metal dev server (opcache + 4 workers), PORT=8081 make serve
+serve:
+	bash scripts/serve-dev.sh --port=$(or $(PORT),8000)
 
 ## stop: stop containers (keep data)
 stop:

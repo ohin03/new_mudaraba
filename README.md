@@ -194,7 +194,9 @@ App: http://localhost:8000 → login `E0001 / Mudaraba@2026`.
 
 | Command | What it does |
 |---------|-------------|
-| `php artisan serve` | Start dev server at :8000 |
+| `make serve` | **Fast** dev server (opcache + 4 workers) at :8000 — `PORT=8081 make serve` to change |
+| `bash scripts/serve-dev.sh --port=8081` | Same, without make |
+| `php artisan serve` | Plain dev server at :8000 (slow — no opcache, single worker; see Troubleshooting) |
 | `php artisan migrate:fresh --seed` | Wipe + migrate + seed |
 | `php artisan test` | Run all Pest tests |
 | `php artisan test --filter=AuditLogTest` | Run a single test file |
@@ -495,6 +497,77 @@ lighthouse http://localhost:8080/login --output html --output-path ./lighthouse-
 | Row virtualization | Only visible rows + 8 overscan in DOM for 150+ investor grid | `InvestorProfit/Index.tsx` via `@tanstack/react-virtual` |
 | Vite asset fingerprinting | Content-hashed CSS/JS filenames with 1-year cache headers | Nginx config + Vite build |
 | OPcache | PHP opcode cache enabled with 128MB | `php.ini` (production) |
+
+---
+
+## Troubleshooting — Slow Pages on Localhost
+
+If every page, login, and action is uniformly slow under bare-metal
+`php artisan serve` (Docker users: `docker/php/php.ini` already enables
+OPcache), the usual causes are:
+
+### 1. Plain `php artisan serve` runs without OPcache and single-threaded
+
+PHP's CLI server has `opcache.enable_cli=0` by default, so Laravel's entire
+framework (thousands of PHP files) is recompiled on **every request** — on
+Windows with antivirus this alone commonly adds 1–3s per page. It also runs
+single-threaded, so asset requests queue up behind each other.
+
+**Fix** — use the bundled fast server instead:
+
+```bash
+bash scripts/serve-dev.sh --port=8081
+# or: make serve            (default :8000)
+# or: PORT=8081 make serve
+```
+
+It enables OPcache for the CLI server (via `PHP_INI_SCAN_DIR`) and starts 4
+parallel workers (`PHP_CLI_SERVER_WORKERS`). It passes `--no-reload`, which
+only means: after editing `.env`, restart the server manually — code edits
+still hot-reload through OPcache revalidation.
+
+> Requires a PHP build with the opcache extension (standard everywhere:
+> php.net builds, XAMPP, Laragon, Homebrew, distro packages). Verify with
+> `php -m | grep opcache`.
+
+### 2. Telescope is recording every request
+
+Telescope (debug profiler) logs every request, query, cache op, and model
+action into the database. It is **off by default** since 2026-12-30
+(`TELESCOPE_ENABLED=false` in `.env.example` / `.env.production`). If your
+local `.env` predates that, add the line yourself:
+
+```bash
+echo "TELESCOPE_ENABLED=false" >> .env
+```
+
+Only turn it on while debugging, and run `php artisan migrate` first so its
+tables exist.
+
+### 3. Stale `public/hot` file after stopping the Vite dev server
+
+If `public/hot` exists (left over from `npm run dev` / `make dev`), Laravel
+serves assets from the Vite dev server on :5173 — if that server is no
+longer running, every page load stalls waiting for it:
+
+```bash
+rm -f public/hot    # then hard-refresh the browser
+```
+
+### 4. Docker users
+
+The Docker setup already runs OPcache + php-fpm + nginx. If it is still
+slow, check that `vendor/` and the DB are inside the VM (not on a slow
+network share) and confirm Telescope is off (`docker compose exec app php
+artisan about | grep -i telescope`).
+
+### 5. Keep the project folder out of file-sync tools
+
+The dev SQLite database (`DB_DATABASE=mudaraba`, created in the repo root)
+is written on every request — session + cache writes. If the project folder
+lives in OneDrive/Dropbox/Google Drive, every request triggers sync churn
+and SQLite lock contention, which makes everything feel sluggish. Move the
+project to a plain local folder (`~/code/`, `C:\dev\`).
 
 ---
 
