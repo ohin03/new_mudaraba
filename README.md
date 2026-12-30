@@ -496,7 +496,10 @@ lighthouse http://localhost:8080/login --output html --output-path ./lighthouse-
 | N+1 elimination | Eager-load relationships (`with()`) on all list queries | All controllers |
 | Row virtualization | Only visible rows + 8 overscan in DOM for 150+ investor grid | `InvestorProfit/Index.tsx` via `@tanstack/react-virtual` |
 | Vite asset fingerprinting | Content-hashed CSS/JS filenames with 1-year cache headers | Nginx config + Vite build |
-| OPcache | PHP opcode cache enabled with 128MB | `php.ini` (production) |
+| OPcache | PHP opcode cache enabled, 20k files, 192MB | `docker/php/php.ini` |
+| PHP-FPM pool sized for concurrency | 20 workers (stock default is 5 — everything queues) + `pm.max_requests` recycling | `docker/php/php-fpm.conf` via docker-compose |
+| vendor/ off the bind mount | Composer dependencies live in a named volume inside the Docker VM filesystem — ~10k files no longer cross the mount per request | `docker-compose.yml` + entrypoint |
+| Asset cache headers | nginx serves `/build/*` with `immutable` long TTL (Vite content-hashes filenames) | `docker/nginx/default.conf` |
 
 ---
 
@@ -556,10 +559,20 @@ rm -f public/hot    # then hard-refresh the browser
 
 ### 4. Docker users
 
-The Docker setup already runs OPcache + php-fpm + nginx. If it is still
-slow, check that `vendor/` and the DB are inside the VM (not on a slow
-network share) and confirm Telescope is off (`docker compose exec app php
-artisan about | grep -i telescope`).
+The Docker setup already runs OPcache + php-fpm + nginx, with additional
+optimizations since 2026-12-30: `vendor/` lives in a named volume (inside
+the Docker VM filesystem, not on the bind mount), the FPM pool has 20
+workers instead of the stock 5, OPcache is sized for the dependency tree,
+and `/build` assets get immutable cache headers.
+
+**One-time note after pulling this change:** the vendor volume starts
+empty, so the first boot runs a fresh `composer install` (a few minutes —
+watch `docker compose logs app`). After that, boots are fast. Your database
+volume is untouched.
+
+If it is still slow, confirm Telescope is off
+(`docker compose exec app php artisan about | grep -i telescope`) and that
+the project folder is not on a slow network share.
 
 ### 5. Keep the project folder out of file-sync tools
 

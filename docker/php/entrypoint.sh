@@ -16,9 +16,16 @@ fi
 # .env file, so SQLite defaults in .env.example never win inside Docker.
 
 # ------------------------------------------------------- composer install
-if [ ! -d vendor ]; then
+# vendor/ is a named volume (see docker-compose.yml) — it lives inside the
+# Docker VM filesystem so the ~10k dependency files never cross the bind
+# mount on every request. The volume mount point ALWAYS exists (docker
+# creates it), even when empty, so check for the autoloader, not the dir.
+if [ ! -f vendor/autoload.php ]; then
     echo "[mudaraba] installing composer dependencies (first run — a few minutes)..."
     composer install --no-interaction --prefer-dist --no-progress
+    # Regenerate the package-discovery manifest deterministically (composer's
+    # post-autoload-dump hook can race the vendor write on some setups).
+    php artisan package:discover >/dev/null 2>&1 || true
 fi
 
 # ------------------------------------------------------------- APP_KEY

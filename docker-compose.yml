@@ -46,8 +46,18 @@ services:
       DB_PASSWORD: secret
       APP_URL: ${APP_URL:-http://localhost:8080}
     volumes:
-      - .:/var/www/html
+      # ":cached" keeps Docker Desktop (Mac/Windows) file consistency fast;
+      # it is a harmless no-op on Linux.
+      - .:/var/www/html:cached
       - ./docker/php/php.ini:/usr/local/etc/php/conf.d/99-mudaraba.ini:ro
+      - ./docker/php/php-fpm.conf:/usr/local/etc/php-fpm.d/zz-mudaraba.conf:ro
+      # vendor/ lives in a named volume (inside the Docker VM filesystem) —
+      # NOT on the bind mount. ~10k PHP files would otherwise be read and
+      # stat'ed across the VM boundary on every request, the classic Docker
+      # Desktop slowdown. The entrypoint runs composer install into this
+      # volume on first boot. Code under app/, resources/, routes/ etc.
+      # stays on the bind mount and hot-reloads as usual.
+      - mudaraba_vendor:/var/www/html/vendor
     depends_on:
       postgres:
         condition: service_healthy
@@ -77,9 +87,14 @@ services:
     ports:
       - "${VITE_PORT:-5173}:5173"
     volumes:
-      - .:/var/www/html
+      - .:/var/www/html:cached
+      # Same rationale as the app vendor volume: npm's node_modules tree
+      # (tens of thousands of files) must not live on the bind mount.
+      - mudaraba_node_modules:/var/www/html/node_modules
     depends_on:
       - app
 
 volumes:
   mudaraba_db_data:
+  mudaraba_vendor:
+  mudaraba_node_modules:
