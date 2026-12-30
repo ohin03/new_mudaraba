@@ -1,5 +1,5 @@
 import { Head, router, useForm } from "@inertiajs/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { route } from "ziggy-js";
 import { AuthenticatedLayout } from "@/Components/layout";
 import {
@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/Components/ui";
 import {
     CalendarClock, Save, Crown, Users, ShoppingBag, Wallet,
+    Download, FileSpreadsheet, CheckCircle2, AlertTriangle, XCircle,
 } from "lucide-react";
 import { formatBDT, cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -19,12 +20,20 @@ interface Director {
     id: number; name: string; is_my: boolean; due: number; has_ledger: boolean;
 }
 interface Investor {
-    id: number; name: string; reference: string | null; deed_ratio: string;
+    id: number; investor_code: string; name: string; reference: string | null; deed_ratio: string;
     capital_due: number; profit_due: number; has_capital_ledger: boolean; has_profit_ledger: boolean;
 }
 interface Sector {
     id: number; name: string;
     capital_due: number; profit_due: number; has_capital_ledger: boolean; has_profit_ledger: boolean;
+}
+interface ImportResults {
+    investors_processed: number;
+    investors_skipped: number;
+    total_capital: number;
+    total_profit: number;
+    warnings: string[];
+    errors: string[];
 }
 interface Props {
     directors: Director[];
@@ -35,9 +44,10 @@ interface Props {
         sector_capital: number; sector_profit: number; director_due: number;
     };
     canEdit: boolean;
+    flash?: { importResults?: ImportResults };
 }
 
-export default function OpeningBalancesIndex({ directors, investors, sectors, totals, canEdit }: Props) {
+export default function OpeningBalancesIndex({ directors, investors, sectors, totals, canEdit, flash }: Props) {
     const [tab, setTab] = useState("my");
 
     // Director form
@@ -58,6 +68,50 @@ export default function OpeningBalancesIndex({ directors, investors, sectors, to
         investors.forEach(i => { investorCapital[i.id] = String(i.capital_due); investorProfit[i.id] = String(i.profit_due); });
         sectors.forEach(s => { sectorCapital[s.id] = String(s.capital_due); sectorProfit[s.id] = String(s.profit_due); });
     });
+
+    // Excel import (investors tab)
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [importing, setImporting] = useState(false);
+    const importResults = flash?.importResults;
+
+    const handleTemplateDownload = () => {
+        window.open(route("opening.investors.template"), "_blank");
+        toast.success("Downloading template…");
+    };
+
+    const handleImport = (e: React.FormEvent) => {
+        e.preventDefault();
+        const file = fileInputRef.current?.files?.[0];
+        if (!file) {
+            toast.error("Please select a file to upload");
+            return;
+        }
+
+        setImporting(true);
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        router.post(route("opening.investors.import"), formData, {
+            preserveScroll: true,
+            forceFormData: true,
+            onSuccess: (page) => {
+                setImporting(false);
+                if (fileInputRef.current) fileInputRef.current.value = "";
+                toast.success("Opening balances imported");
+                // Re-sync the table inputs from the refreshed page props.
+                const updated = (page.props as { investors?: Investor[] }).investors;
+                if (updated) {
+                    setInvestorCapital(Object.fromEntries(updated.map(i => [i.id, String(i.capital_due)])));
+                    setInvestorProfit(Object.fromEntries(updated.map(i => [i.id, String(i.profit_due)])));
+                }
+            },
+            onError: (errors) => {
+                setImporting(false);
+                toast.error(errors.file || "Import failed");
+            },
+        });
+    };
 
     const handleDirectorSave = (director: Director) => {
         const due = parseFloat(directorDue[director.id] ?? "0") || 0;
@@ -171,6 +225,96 @@ export default function OpeningBalancesIndex({ directors, investors, sectors, to
 
                     {/* === Investors tab === */}
                     <TabsContent value="investors">
+                        {/* Excel import — matches rows by Investor ID (i01 …) + Name */}
+                        <Card className="mb-6">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2">
+                                    <FileSpreadsheet className="size-5 text-primary" />
+                                    Excel Import
+                                </CardTitle>
+                                <CardDescription>
+                                    Bulk-import investor opening balances from Excel. The template lists every
+                                    investor with their unique ID (<span className="font-num">i01, i02, i03…</span>) and name —
+                                    rows are matched automatically, ID first, name as fallback.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <div className="flex flex-col sm:flex-row sm:items-end gap-4">
+                                    <div className="flex-1 space-y-2">
+                                        <Label htmlFor="opening-import-file">Select Excel file (.xlsx)</Label>
+                                        <Input
+                                            ref={fileInputRef}
+                                            id="opening-import-file"
+                                            type="file"
+                                            accept=".xlsx,.xls"
+                                            disabled={!canEdit || importing}
+                                            className="block w-full text-sm text-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:font-medium file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 cursor-pointer"
+                                        />
+                                        <p className="text-xs text-muted">
+                                            Blank Capital/Profit cells keep the current value; only filled cells are updated.
+                                        </p>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <Button variant="outline" onClick={handleTemplateDownload} disabled={!canEdit}>
+                                            <Download className="size-4" /> Download Template
+                                        </Button>
+                                        <Button onClick={handleImport} disabled={!canEdit || importing}>
+                                            {importing ? (
+                                                <>
+                                                    <span className="size-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                                                    Importing…
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <FileSpreadsheet className="size-4" /> Import
+                                                </>
+                                            )}
+                                        </Button>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        {/* Import results (shown after an upload) */}
+                        {importResults && (
+                            <Card className="mb-6 border-2 border-primary/30">
+                                <CardHeader>
+                                    <CardTitle className="flex items-center gap-2">
+                                        <CheckCircle2 className="size-5 text-success" />
+                                        Import Results
+                                    </CardTitle>
+                                    <CardDescription>
+                                        {importResults.investors_processed} investor(s) processed ·
+                                        {" "}<span className="font-num">{formatBDT(importResults.total_capital)}</span> capital ·
+                                        {" "}<span className="font-num">{formatBDT(importResults.total_profit)}</span> profit due
+                                        {importResults.investors_skipped > 0 && ` · ${importResults.investors_skipped} row(s) skipped`}
+                                    </CardDescription>
+                                </CardHeader>
+                                {(importResults.warnings.length > 0 || importResults.errors.length > 0) && (
+                                    <CardContent className="space-y-3">
+                                        {importResults.warnings.length > 0 && (
+                                            <div className="rounded-lg border border-warning/40 bg-warning/5 p-3 space-y-1">
+                                                {importResults.warnings.map((w, i) => (
+                                                    <p key={`w-${i}`} className="text-sm text-warning flex items-start gap-2">
+                                                        <AlertTriangle className="size-4 mt-0.5 shrink-0" /> {w}
+                                                    </p>
+                                                ))}
+                                            </div>
+                                        )}
+                                        {importResults.errors.length > 0 && (
+                                            <div className="rounded-lg border border-danger/40 bg-danger/5 p-3 space-y-1">
+                                                {importResults.errors.map((e, i) => (
+                                                    <p key={`e-${i}`} className="text-sm text-danger flex items-start gap-2">
+                                                        <XCircle className="size-4 mt-0.5 shrink-0" /> {e}
+                                                    </p>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </CardContent>
+                                )}
+                            </Card>
+                        )}
+
                         <Card>
                             <CardHeader>
                                 <div className="flex items-center justify-between">
@@ -199,6 +343,7 @@ export default function OpeningBalancesIndex({ directors, investors, sectors, to
                                             {investors.map(inv => (
                                                 <TableRow key={inv.id}>
                                                     <TableCell className="font-medium">
+                                                        <Badge variant="outline" className="font-num mr-2">{inv.investor_code}</Badge>
                                                         {inv.name}
                                                         {inv.reference && <span className="text-xs text-muted ml-2">({inv.reference})</span>}
                                                     </TableCell>

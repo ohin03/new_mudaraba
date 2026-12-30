@@ -58,7 +58,7 @@ Progressive disclosure — never read everything:
 
 ## Known repo gaps (state as of 2026-12-29)
 
-- `tests/` does not exist — Pest 4 is configured but nothing is written; tests are part of every change.
+- `tests/` exists since 2026-12-30 (Pest 4, `phpunit.xml`, `tests/Pest.php`): `InvestorCodeTest` + `OpeningBalanceImportTest` are written and pass; the remaining suites listed in README's Testing table are planned, not written — extend `tests/` rather than recreate it.
 - `.env.production` is committed with real-looking `APP_KEY` + DB credentials — rotate and remove.
 - `storage/app/.seeded` is committed — breaks fresh-clone auto-seed (entrypoint skips seeding).
 - README links `../MUDARABA_LARAVEL_PROJECT_PLAN.md`, which is outside this repo — use README's own "Known gaps" + headline status instead.

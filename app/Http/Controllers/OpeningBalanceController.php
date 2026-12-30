@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\OpeningBalanceTemplateExport;
 use App\Models\Director;
 use App\Models\DirectorDueLedger;
 use App\Models\Investor;
@@ -13,8 +14,11 @@ use App\Models\SectorProfitDueLedger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
+use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class OpeningBalanceController extends Controller
 {
@@ -43,6 +47,7 @@ class OpeningBalanceController extends Controller
             ->get()
             ->map(fn (Investor $i) => [
                 'id' => $i->id,
+                'investor_code' => (string) $i->investor_code,
                 'name' => $i->name,
                 'reference' => $i->reference,
                 'deed_ratio' => $i->deed_ratio,
@@ -137,6 +142,181 @@ class OpeningBalanceController extends Controller
         $count = count($items);
 
         return redirect()->back()->with('success', "{$count} investor opening balances updated.");
+    }
+
+    /**
+     * Download the investor opening-balance Excel template.
+     * Pre-filled with every investor's unique ID (i01 …) and name, so rows
+     * can be matched automatically on upload.
+     */
+    public function investorTemplate()
+    {
+        return Excel::download(
+            new OpeningBalanceTemplateExport,
+            'investor-opening-balances-template.xlsx',
+        );
+    }
+
+    /**
+     * Import investor opening balances from a filled Excel template.
+     *
+     * Each row carries the investor's unique ID (i01 …) alongside their name.
+     * Matching: Investor ID first (normalized — "7", "i7", "I 07" all match
+     * i07), name as fallback when the ID cell is empty, and a cross-check
+     * (warning, not failure) when the ID and name disagree. Rows with blank
+     * Capital/Profit cells are treated as "leave unchanged". Valid rows are
+     * written in one transaction; unmatched rows are reported and skipped.
+     */
+    public function importInvestors(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,xls', 'max:10240'],
+        ]);
+
+        try {
+            $spreadsheet = IOFactory::load($request->file('file')->getRealPath());
+
+            $sheet = $spreadsheet->getSheetByName('Opening Balances');
+            if (! $sheet) {
+                return redirect()->back()
+                    ->with('error', 'Sheet "Opening Balances" not found in the uploaded file — use the template from the Download button.');
+            }
+
+            $results = [
+                'investors_processed' => 0,
+                'investors_skipped' => 0,
+                'total_capital' => 0.0,
+                'total_profit' => 0.0,
+                'warnings' => [],
+                'errors' => [],
+            ];
+
+            // Resolve rows first, write once — one transaction for the import.
+            $updates = [];
+
+            foreach (array_slice($sheet->toArray(), 1) as $index => $row) {
+                $rowNo = $index + 2; // Excel row number (header is row 1)
+                $rawCode = trim((string) ($row[0] ?? ''));
+                $name = trim((string) ($row[1] ?? ''));
+
+                $capital = $this->parseAmountCell($row[2] ?? null);
+                $profit = $this->parseAmountCell($row[3] ?? null);
+
+                if ($capital === 'invalid' || $profit === 'invalid') {
+                    $bad = $capital === 'invalid' ? ($row[2] ?? '') : ($row[3] ?? '');
+                    $results['errors'][] = "Row {$rowNo}: '".trim((string) $bad)."' is not a valid amount — skipped";
+                    $results['investors_skipped']++;
+
+                    continue;
+                }
+
+                // Completely empty row — ignore silently.
+                if ($rawCode === '' && $name === '' && $capital === null && $profit === null) {
+                    continue;
+                }
+
+                // Blank Capital and Profit mean "leave this investor unchanged".
+                if ($capital === null && $profit === null) {
+                    $results['investors_skipped']++;
+
+                    continue;
+                }
+
+                // Match by Investor ID first; fall back to name when no ID given.
+                $code = Investor::normalizeCode($rawCode);
+                $investor = null;
+                if ($code !== null) {
+                    $investor = Investor::where('investor_code', $code)->first();
+                }
+                if (! $investor && $name !== '') {
+                    $investor = Investor::whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->first();
+                }
+
+                if (! $investor) {
+                    $results['errors'][] = "Row {$rowNo}: no investor matches "
+                        .($code !== null ? "ID {$code}" : "name '{$name}'").' — skipped';
+                    $results['investors_skipped']++;
+
+                    continue;
+                }
+
+                // The ID is authoritative — warn when the name in the file disagrees.
+                if ($code !== null && $name !== '' && mb_strtolower($name) !== mb_strtolower($investor->name)) {
+                    $results['warnings'][] = "Row {$rowNo}: ID {$code} matched '{$investor->name}' "
+                        ."(file says '{$name}') — applied to the system investor";
+                }
+
+                if (isset($updates[$investor->id])) {
+                    $results['warnings'][] = "Row {$rowNo}: duplicate entry for {$investor->investor_code} "
+                        ."{$investor->name} — the last row wins";
+                }
+
+                $updates[$investor->id] = [
+                    'name' => $investor->name,
+                    'capital' => $capital,
+                    'profit' => $profit,
+                ];
+            }
+
+            if ($updates === []) {
+                // Flash the collected row errors too, so the results panel
+                // shows exactly which rows were wrong and why.
+                return redirect()->back()
+                    ->with('error', 'Nothing to import — no row had a valid Capital Due or Profit Due value.')
+                    ->with('importResults', $results);
+            }
+
+            DB::transaction(function () use ($updates, &$results) {
+                foreach ($updates as $investorId => $data) {
+                    if ($data['capital'] !== null) {
+                        InvestorDueLedger::updateOrCreate(
+                            ['investor_id' => $investorId],
+                            ['due' => $data['capital'], 'updated_at' => now()],
+                        );
+                        $results['total_capital'] += $data['capital'];
+                    }
+
+                    if ($data['profit'] !== null) {
+                        InvestorProfitDueLedger::updateOrCreate(
+                            ['investor_id' => $investorId],
+                            ['due' => $data['profit'], 'updated_at' => now()],
+                        );
+                        $results['total_profit'] += $data['profit'];
+                    }
+
+                    $results['investors_processed']++;
+                }
+            });
+
+            Log::info('Opening balance import processed', $results);
+
+            return redirect()
+                ->route('opening.index')
+                ->with('success', "Imported opening balances for {$results['investors_processed']} investors.")
+                ->with('importResults', $results);
+        } catch (\Exception $e) {
+            Log::error('Opening balance import failed', ['error' => $e->getMessage()]);
+
+            return redirect()->back()->with('error', 'Import failed: '.$e->getMessage());
+        }
+    }
+
+    /**
+     * Interpret one Excel amount cell.
+     * Returns: float for a value, null for a blank cell ("leave unchanged"),
+     * 'invalid' for a non-numeric value. Comma/space formatted numbers
+     * ("1,50,000.50") are accepted.
+     */
+    private function parseAmountCell(mixed $value): float|null|string
+    {
+        $raw = trim((string) $value);
+        if ($raw === '') {
+            return null;
+        }
+
+        $clean = str_replace([',', ' '], '', $raw);
+
+        return is_numeric($clean) ? (float) $clean : 'invalid';
     }
 
     /**

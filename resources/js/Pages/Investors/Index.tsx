@@ -14,7 +14,7 @@ import { PageTransition, EmptyState } from "@/Components/common";
 
 interface Investor {
     id: number;
-    investor_code: number;
+    investor_code: string;
     name: string;
     reference: string | null;
     mobile: string | null;
@@ -176,7 +176,7 @@ export default function InvestorsIndex({ investors, filters }: Props) {
                                             <TableRow key={inv.id}>
                                                 <TableCell>
                                                     <Link href={route("investors.show", inv.id)} className="inline-flex">
-                                                        <Badge variant="outline" className="font-num">#{inv.investor_code}</Badge>
+                                                        <Badge variant="outline" className="font-num">{inv.investor_code}</Badge>
                                                     </Link>
                                                 </TableCell>
                                                 <TableCell className="font-medium">

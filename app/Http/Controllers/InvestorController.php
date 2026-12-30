@@ -24,7 +24,7 @@ class InvestorController extends Controller
                     $q->where('name', 'like', "%{$search}%")
                         ->orWhere('reference', 'like', "%{$search}%")
                         ->orWhere('mobile', 'like', "%{$search}%")
-                        ->orWhereRaw('CAST(investor_code AS TEXT) LIKE ?', ["%{$search}%"]);
+                        ->orWhere('investor_code', 'like', "%{$search}%");
                 });
             })
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
@@ -37,7 +37,7 @@ class InvestorController extends Controller
         return Inertia::render('Investors/Index', [
             'investors' => $investors->through(fn (Investor $i) => [
                 'id' => $i->id,
-                'investor_code' => (int) $i->investor_code,
+                'investor_code' => (string) $i->investor_code,
                 'name' => $i->name,
                 'reference' => $i->reference,
                 'mobile' => $i->mobile,
@@ -57,11 +57,19 @@ class InvestorController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('Investors/Create');
+        return Inertia::render('Investors/Create', [
+            // Suggested next free ID (i01, i02, …) — shown as the placeholder;
+            // the user may type their own ID instead or leave it to auto-assign.
+            'nextCode' => Investor::nextCode(),
+        ]);
     }
 
     /**
      * Store a newly created investor.
+     *
+     * The investor ID comes from the form when supplied (validated unique and
+     * i-format by StoreInvestorRequest); otherwise the model assigns the next
+     * free i-number automatically (Investor::creating hook).
      */
     public function store(StoreInvestorRequest $request): RedirectResponse
     {
@@ -69,7 +77,7 @@ class InvestorController extends Controller
 
         return redirect()
             ->route('investors.show', $investor)
-            ->with('success', "Investor {$investor->name} created successfully.");
+            ->with('success', "Investor {$investor->name} ({$investor->investor_code}) created successfully.");
     }
 
     /**
@@ -90,7 +98,7 @@ class InvestorController extends Controller
         return Inertia::render('Investors/Show', [
             'investor' => [
                 'id' => $investor->id,
-                'investor_code' => (int) $investor->investor_code,
+                'investor_code' => (string) $investor->investor_code,
                 'name' => $investor->name,
                 'reference' => $investor->reference,
                 'mobile' => $investor->mobile,
@@ -133,7 +141,7 @@ class InvestorController extends Controller
         return Inertia::render('Investors/Edit', [
             'investor' => [
                 'id' => $investor->id,
-                'investor_code' => (int) $investor->investor_code,
+                'investor_code' => (string) $investor->investor_code,
                 'name' => $investor->name,
                 'reference' => $investor->reference,
                 'mobile' => $investor->mobile,

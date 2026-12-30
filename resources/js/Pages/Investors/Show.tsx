@@ -16,7 +16,7 @@ import { formatBDT, cn } from "@/lib/utils";
 
 interface Investor {
     id: number;
-    investor_code: number;
+    investor_code: string;
     name: string;
     reference: string | null;
     mobile: string | null;
@@ -95,7 +95,7 @@ export default function InvestorShow({ investor, stats, recentTransactions, rece
                                     <h1 className="font-display text-2xl font-bold tracking-tight">{investor.name}</h1>
                                     <div className="flex flex-wrap items-center gap-2 mt-2">
                                         <Badge variant="outline" className="font-num">
-                                            <Hash className="size-3 mr-1" /> Code {investor.investor_code}
+                                            <Hash className="size-3 mr-1" /> ID {investor.investor_code}
                                         </Badge>
                                         {tierBadge(investor.deed_ratio)}
                                         <Badge variant={investor.status === "active" ? "success" : investor.status === "inactive" ? "warning" : "danger"}>
@@ -139,7 +139,7 @@ export default function InvestorShow({ investor, stats, recentTransactions, rece
                                 <CardDescription>Full profile information for {investor.name}.</CardDescription>
                             </CardHeader>
                             <CardContent className="grid sm:grid-cols-2 gap-4">
-                                <DetailRow icon={Hash} label="Investor Code" value={String(investor.investor_code)} mono />
+                                <DetailRow icon={Hash} label="Investor ID" value={String(investor.investor_code)} mono />
                                 <DetailRow icon={Phone} label="Mobile" value={investor.mobile ?? "—"} mono />
                                 <DetailRow icon={MapPin} label="Address" value={investor.address ?? "—"} />
                                 <DetailRow icon={Calendar} label="Start Profit Month" value={investor.start_profit_month ?? "—"} mono />

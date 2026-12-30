@@ -36,3 +36,6 @@ yarn-error.log
 
 # runtime marker: entrypoint uses it to skip first-run seeding
 storage/app/.seeded
+
+# Laravel Excel cache temp files
+storage/framework/cache/laravel-excel/

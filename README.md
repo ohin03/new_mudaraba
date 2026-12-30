@@ -344,28 +344,30 @@ php artisan test
 
 | File | What it covers |
 |------|---------------|
-| `tests/Feature/ParityTest.php` | Verifies the 8-phase engine reproduces Excel math (Z2, X2, Y2, AG182, AG184, AG186, retained 71/29 split, idempotency) |
-| `tests/Unit/ProfitCalculatorServiceTest.php` | Unit tests for the calculation service |
-| `tests/Feature/AuditLogTest.php` | 14 tests covering every financial mutation's audit trail |
-| `tests/Feature/AuthTest.php` | Login, logout, invalid credentials, inactive users |
-| `tests/Feature/PermissionTest.php` | RBAC enforcement at route + sidebar level |
-| `tests/Feature/InvestorTest.php` | Investor CRUD + validation + soft deletes |
-| `tests/Feature/SectorTest.php` | Sector CRUD |
-| `tests/Feature/DirectorTest.php` | Director CRUD + is_my toggle |
-| `tests/Feature/InvestmentTransactionTest.php` | Add/withdraw + DueManager integration |
-| `tests/Feature/SectorProfitTest.php` | Sector profit entry + finalize transition |
-| `tests/Feature/InvestorProfitViewTest.php` | The "For Sajid" page renders correctly |
-| `tests/Feature/MonthCloseTest.php` | Lock/unlock workflow |
-| `tests/Feature/ProfitAdjustmentTest.php` | Fund A / Fund B / Direct adjustments |
-| `tests/Feature/RetainedEarningsTest.php` | 71/29 split + distribution |
-| `tests/Feature/LedgerUpdateTest.php` | Due ledger updates + rollback-on-edit |
-| `tests/Feature/ExportTest.php` | PDF + Excel exports |
-| `tests/Feature/DashboardTest.php` | Dashboard loads + KPI aggregation |
-| `tests/Feature/InvestorLedgerTest.php` | Investor ledger report |
-| `tests/Feature/SectorLedgerTest.php` | Sector ledger report |
-| `tests/Feature/MYLedgerTest.php` | M/Y ledger report |
-| `tests/Feature/InvestmentProfitReportTest.php` | Investment profit report |
-| `tests/Feature/OpeningBalanceTest.php` | Opening balance bulk update |
+| `tests/Feature/InvestorCodeTest.php` | Investor IDs (i01, i02 …): normalization variants, next-free-code, soft-delete non-reuse, auto-assign on model creation (seeders), create-form suggestion, custom ID accepted, duplicate/invalid rejected |
+| `tests/Feature/OpeningBalanceImportTest.php` | Opening-balance Excel import: auth gate, template download layout, match by ID (loose variants), name fallback, ID-vs-name mismatch warning, unmatched-row errors, blank-cell keeps value, explicit 0, comma amounts, missing sheet |
+| **(not yet written — planned)** `tests/Feature/ParityTest.php` | Verifies the 8-phase engine reproduces Excel math (Z2, X2, Y2, AG182, AG184, AG186, retained 71/29 split, idempotency) |
+| **(not yet written — planned)** `tests/Unit/ProfitCalculatorServiceTest.php` | Unit tests for the calculation service |
+| **(not yet written — planned)** `tests/Feature/AuditLogTest.php` | 14 tests covering every financial mutation's audit trail |
+| **(not yet written — planned)** `tests/Feature/AuthTest.php` | Login, logout, invalid credentials, inactive users |
+| **(not yet written — planned)** `tests/Feature/PermissionTest.php` | RBAC enforcement at route + sidebar level |
+| **(not yet written — planned)** `tests/Feature/InvestorTest.php` | Investor CRUD + validation + soft deletes |
+| **(not yet written — planned)** `tests/Feature/SectorTest.php` | Sector CRUD |
+| **(not yet written — planned)** `tests/Feature/DirectorTest.php` | Director CRUD + is_my toggle |
+| **(not yet written — planned)** `tests/Feature/InvestmentTransactionTest.php` | Add/withdraw + DueManager integration |
+| **(not yet written — planned)** `tests/Feature/SectorProfitTest.php` | Sector profit entry + finalize transition |
+| **(not yet written — planned)** `tests/Feature/InvestorProfitViewTest.php` | The "For Sajid" page renders correctly |
+| **(not yet written — planned)** `tests/Feature/MonthCloseTest.php` | Lock/unlock workflow |
+| **(not yet written — planned)** `tests/Feature/ProfitAdjustmentTest.php` | Fund A / Fund B / Direct adjustments |
+| **(not yet written — planned)** `tests/Feature/RetainedEarningsTest.php` | 71/29 split + distribution |
+| **(not yet written — planned)** `tests/Feature/LedgerUpdateTest.php` | Due ledger updates + rollback-on-edit |
+| **(not yet written — planned)** `tests/Feature/ExportTest.php` | PDF + Excel exports |
+| **(not yet written — planned)** `tests/Feature/DashboardTest.php` | Dashboard loads + KPI aggregation |
+| **(not yet written — planned)** `tests/Feature/InvestorLedgerTest.php` | Investor ledger report |
+| **(not yet written — planned)** `tests/Feature/SectorLedgerTest.php` | Sector ledger report |
+| **(not yet written — planned)** `tests/Feature/MYLedgerTest.php` | M/Y ledger report |
+| **(not yet written — planned)** `tests/Feature/InvestmentProfitReportTest.php` | Investment profit report |
+| **(not yet written — planned)** `tests/Feature/OpeningBalanceTest.php` | Opening balance bulk update |
 
 ### E2E tests (Playwright)
 
@@ -373,7 +375,7 @@ Browser-level end-to-end tests for the golden path: login → dashboard → sect
 
 | File | What it covers |
 |------|---------------|
-| `tests/e2e/golden-path.spec.ts` | Login, dashboard KPIs, sector profit grid, canonical July 2026 totals (Z2, X2), investor profit grid, Excel export (`For Sajid - July_2026.xlsx`), logout + invalid-login + unauthenticated-redirect edge cases |
+| **(not yet written — planned)** `tests/e2e/golden-path.spec.ts` | Login, dashboard KPIs, sector profit grid, canonical July 2026 totals (Z2, X2), investor profit grid, Excel export (`For Sajid - July_2026.xlsx`), logout + invalid-login + unauthenticated-redirect edge cases |
 
 #### Running E2E tests
 

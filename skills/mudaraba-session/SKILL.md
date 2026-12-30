@@ -20,13 +20,13 @@ Mudaraba is a financial application: its value is that the monthly profit distri
    - **Month calculation, finalize/lock/reset, ledger or retained-earnings work** → follow the `mudaraba-month-close` skill.
    - **Deployment / server work** → follow the `mudaraba-deploy` skill.
    - **Bug fix or small change** → this skill's Phase 2–4.
-   If no task was given, propose one from the README's project plan & status and the repo's obvious gaps (e.g. the missing `tests/` directory) and confirm with the user.
+   If no task was given, propose one from the README's project plan & status and the repo's obvious gaps (see the still-planned suites in README's Testing table) and confirm with the user.
 
 ## Phase 1 — Understand before editing
 
 - Trace the affected flow end to end before changing it: route → controller → service/model → Inertia page. Grep for the model's usage; financial columns are often written in more than one place (e.g. ledger rows on both transaction and adjustment paths).
 - For anything touching the calculation engine, read the 8-phase contract in `USAGE_GUIDE.md` §1 first. If code and guide disagree, stop and ask the user which is authoritative — never silently "fix" one to match the other.
-- Known repo gaps to keep in mind: there is **no `tests/` directory yet** (composer expects `Tests\`), the README's clone path (`cd mudaraba/laravel/mudaraba-app`) does not match this repo's layout (docker-compose.yml and docker/ live at the root), and seeders include data-state snapshots (`January2026Seeder`, `July2026Seeder`) alongside `CleanStartSeeder`.
+- Known repo facts to keep in mind: `tests/` exists (Pest 4 + `phpunit.xml`, see README's Testing table — the two suites marked real are written, the rest are planned; composer expects `Tests\`), the README's clone path (`cd mudaraba/laravel/mudaraba-app`) does not match this repo's layout (docker-compose.yml and docker/ live at the root), and seeders include data-state snapshots (`January2026Seeder`, `July2026Seeder`) alongside `CleanStartSeeder`.
 
 ## Phase 2 — Implement
 
@@ -37,7 +37,7 @@ House rules, in priority order:
    - Write an audit log via `AuditService` for state-changing actions — the audit trail is a feature, not overhead.
    - Keep numeric precision deliberate: match the existing pattern for monetary values; never introduce float drift.
    - Add Larastan-clean code (the README enforces static analysis on `app/Services/*`).
-2. **Tests are part of the change.** The repo has no tests yet, so every session that touches behavior creates or extends `tests/` (Pest, `Tests\` namespace): at minimum cover the new/changed service logic and one permission-guarded route (auth + permission + happy path). Never edit a test to make it pass by weakening the assertion — fix the code or document why the behavior changed, with the user's approval.
+2. **Tests are part of the change.** `tests/` exists (Pest, `Tests\` namespace, `RefreshDatabase` wired in `tests/Pest.php`) — every session that touches behavior creates or extends it: at minimum cover the new/changed service logic and one permission-guarded route (auth + permission + happy path). Never edit a test to make it pass by weakening the assertion — fix the code or document why the behavior changed, with the user's approval.
 3. **Feature-shaped work** (model + migration + permission + menu + controller + page) must follow the house chain — use the `mudaraba-feature` skill instead of improvising.
 4. **Destructive artisan commands are user-gated**: `migrate:fresh`, `db:seed` (data-state seeders overwrite), `migrate:rollback` on prod-like data, cache clears on shared servers. Ask first, always.
 5. Keep the frontend consistent: Inertia pages under `resources/js/Pages/<Area>/`, TypeScript types in `resources/js/types`, Ziggy `route()` for URLs, existing UI component kit (`resources/js/Components/ui`).

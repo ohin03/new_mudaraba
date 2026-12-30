@@ -6,7 +6,7 @@ import { Pencil } from "lucide-react";
 interface EditProps {
     investor: {
         id: number;
-        investor_code: number;
+        investor_code: string;
         name: string;
         reference: string | null;
         mobile: string | null;

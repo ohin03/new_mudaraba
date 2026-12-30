@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 interface InvestorFormData {
+    /** Create mode only — the ID is permanent after creation. */
+    investor_code?: string;
     name: string;
     reference: string;
     mobile: string;
@@ -22,7 +24,8 @@ interface InvestorFormData {
 interface InvestorFormProps {
     mode: "create" | "edit";
     investorId?: number;
-    investorCode?: number;
+    investorCode?: string;
+    nextCode?: string;
     data: InvestorFormData;
     setData: (key: string, value: string) => void;
     submit: (url: string) => void;
@@ -40,7 +43,7 @@ const STATUSES = [
     { value: "closed", label: "Closed", tone: "danger" },
 ] as const;
 
-export function InvestorForm({ mode, investorId, investorCode, data, setData, submit, processing, errors }: InvestorFormProps) {
+export function InvestorForm({ mode, investorId, investorCode, nextCode, data, setData, submit, processing, errors }: InvestorFormProps) {
     const ratio = Number(data.deed_ratio) || 1;
 
     const setExactRatio = (raw: string) => {
@@ -95,19 +98,37 @@ export function InvestorForm({ mode, investorId, investorCode, data, setData, su
                     </CardHeader>
                     <CardContent className="grid sm:grid-cols-2 gap-4">
                         <div className="space-y-2 sm:col-span-2">
-                            <Label htmlFor="investor_code">Investor Code</Label>
+                            <Label htmlFor="investor_code">Investor ID *</Label>
                             {mode === "edit" ? (
-                                <Input
-                                    id="investor_code"
-                                    value={String(investorCode ?? "")}
-                                    readOnly
-                                    aria-readonly="true"
-                                    className="font-num bg-muted"
-                                />
+                                <>
+                                    <Input
+                                        id="investor_code"
+                                        value={String(investorCode ?? "")}
+                                        readOnly
+                                        aria-readonly="true"
+                                        className="font-num bg-muted max-w-48"
+                                    />
+                                    <p className="text-xs text-muted">
+                                        The ID is permanent — it is how the investor is matched in Excel imports and reports.
+                                    </p>
+                                </>
                             ) : (
-                                <p className="text-sm text-muted rounded-md border border-border bg-surface-2 px-3 py-2">
-                                    Generated automatically when the investor is saved.
-                                </p>
+                                <>
+                                    <Input
+                                        id="investor_code"
+                                        value={data.investor_code ?? ""}
+                                        onChange={(e) => setData("investor_code", e.target.value)}
+                                        placeholder={`Auto: ${nextCode ?? "i01"}`}
+                                        className="font-num max-w-48"
+                                        aria-invalid={!!fieldError("investor_code")}
+                                    />
+                                    <p className="text-xs text-muted">
+                                        Format <span className="font-num">i01, i02, i03…</span> — each ID must be unique.
+                                        Leave blank to auto-assign <span className="font-num text-foreground">{nextCode ?? "i01"}</span>,
+                                        or type your own ID if needed.
+                                    </p>
+                                    {fieldError("investor_code") && <p className="text-xs text-danger">{fieldError("investor_code")}</p>}
+                                </>
                             )}
                         </div>
                         <div className="space-y-2 sm:col-span-2">
