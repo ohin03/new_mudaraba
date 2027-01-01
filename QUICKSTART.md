@@ -79,6 +79,23 @@ docker compose exec app php artisan key:generate --force
 docker compose restart app
 ```
 
+**502 Bad Gateway** — nginx is up, but the `app` (PHP-FPM) container is down
+or crash-looping, so nginx has no upstream. Find the real error:
+
+```bash
+docker compose ps          # app should be "Up"; "Restarting" = crash loop
+docker compose logs app    # the failing step prints an "[mudaraba] !!!" banner
+```
+
+Since 2027-01-02 the entrypoint is best-effort: a failed composer install,
+migration or seed never kills the container — php-fpm still starts, so the
+site shows Laravel's real error page (and `docker compose logs app` names
+the step) instead of an opaque 502. If the app container is still
+restarting, `docker compose logs app` shows exactly which step fails — fix
+that, then `docker compose up -d --build`. Remember the entrypoint is
+baked into the image (`docker/php/entrypoint.sh`), so changing it requires
+a rebuild (`--build`), not just a restart.
+
 **Postgres not reachable after 30 tries** — `docker compose logs postgres`;
 if the healthcheck fails repeatedly, `make reset` wipes the DB volume and
 starts over.

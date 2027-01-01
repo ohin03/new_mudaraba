@@ -66,6 +66,12 @@ On first run, the entrypoint automatically:
 - Runs all migrations
 - Seeds the database once (`CleanStartSeeder`: superadmin `E0001`, menus, permissions, 16 sectors, 158 investors — all balances zero; load the July 2026 demo data with `make seed-demo`)
 
+Every bootstrap step is best-effort: if one fails (e.g. a migration error),
+the failure is logged with an `[mudaraba] !!!` banner in `docker compose logs
+app` and php-fpm still starts — so the site shows the real Laravel error
+page instead of an nginx **502**. A 502 means the `app` container itself is
+down/crash-looping: check `docker compose ps` and `docker compose logs app`.
+
 Wait ~60 seconds, then verify all 3 services are up:
 
 ```bash
