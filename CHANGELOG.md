@@ -28,10 +28,12 @@ Safety rails: takes its own pre-restore safety backup and refuses without
 one (`--skip-backup` to override), refuses non-empty business tables unless
 `--force` (audit history never blocks), `--dry-run` inspects only, restores
 write a `restore_business_data` audit entry with before/after counts, and
-the E0001 login is verified/created at the end. Tests:
+the E0001 login is verified/created at the end. **Sidebar repair** — the
+menu tree (`menus` table) is seeded in both modes when it is empty (after
+a wipe the sidebar renders only the hardcoded Dashboard item). Tests:
 `tests/Feature/RestoreBusinessDataTest.php` (10 tests incl. real login after
 restore, id-preserving copy from a scratch connection, original password
-hash recovery). Suite: 63 passing.
+hash recovery, full sidebar menu tree). Suite: 63 passing.
 
 ## 2027-01-01 — Login repair command `mudaraba:ensure-superadmin`
 

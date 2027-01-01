@@ -2,6 +2,7 @@
 
 use App\Console\Commands\RestoreBusinessDataCommand;
 use App\Models\Investor;
+use App\Models\User;
 use Database\Seeders\CleanStartSeeder;
 use Illuminate\Console\OutputStyle;
 use Illuminate\Support\Facades\Artisan;
@@ -110,6 +111,15 @@ it('recreates the E0001 superadmin when the users table was wiped (migrate:fresh
     expect(DB::table('menus')->count())->toBeGreaterThan(0)
         ->and(DB::table('user_permissions')->count())->toBeGreaterThan(0)
         ->and(Investor::count())->toBe(158);
+
+    // The sidebar menu tree is fully back for the superadmin — the
+    // "sidebar only shows Dashboard" symptom after a wipe.
+    $user = User::where('username', 'E0001')->firstOrFail();
+    $tree = $user->permittedMenuTree();
+    expect($tree)->not->toBeEmpty();
+    $groups = collect($tree)->pluck('name')->all();
+    expect($groups)->toContain('Investors', 'Sectors', 'Investment', 'Profit', 'Reports')
+        ->and(collect($tree)->flatMap(fn ($g) => $g['children'] ?? [])->pluck('name'))->toContain('All Investors', 'All Sectors');
 });
 
 it('refuses to restore over non-empty business tables without --force', function () {

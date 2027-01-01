@@ -238,6 +238,9 @@ class RestoreBusinessDataCommand extends Command
                 $this->line('Users untouched (pass --with-users to also restore missing logins from the backup).');
             }
 
+            // ── Sidebar: seed the menu tree if it is still empty ────────
+            $this->ensureMenusAndPermissions();
+
             // ── Sequences, cache, audit, verify ─────────────────────────
             $this->fixSequences(array_keys($restored));
             $this->finishRestore($before, 'dump:'.basename($path));
@@ -528,11 +531,7 @@ class RestoreBusinessDataCommand extends Command
         $this->call('mudaraba:ensure-superadmin', ['--username' => (string) $this->option('username')]);
 
         // ── Menus + permissions if the sidebar is empty ────────────────
-        if ((int) DB::table('menus')->count() === 0) {
-            $this->call('db:seed', ['--class' => 'MenuSeeder', '--force' => true]);
-            $this->call('db:seed', ['--class' => 'UserPermissionSeeder', '--force' => true]);
-            $this->info('Menus + permissions seeded (sidebar was empty).');
-        }
+        $this->ensureMenusAndPermissions();
 
         $adminId = DB::table('users')->where('username', (string) $this->option('username'))->value('id');
 
@@ -755,6 +754,24 @@ class RestoreBusinessDataCommand extends Command
         } else {
             $this->call('mudaraba:ensure-superadmin', ['--username' => $username]);
         }
+    }
+
+    /**
+     * The sidebar renders from the menus table — after a wipe it is empty
+     * and the UI shows only the hardcoded Dashboard item. Seed the canonical
+     * tree when it is missing (idempotent firstOrCreate per menu — an
+     * existing menu tree is never touched). Runs in BOTH restore modes,
+     * regardless of --with-users.
+     */
+    private function ensureMenusAndPermissions(): void
+    {
+        if ((int) DB::table('menus')->count() > 0) {
+            return;
+        }
+
+        $this->call('db:seed', ['--class' => 'MenuSeeder', '--force' => true]);
+        $this->call('db:seed', ['--class' => 'UserPermissionSeeder', '--force' => true]);
+        $this->info('Menus + permissions seeded — the sidebar menu tree was empty.');
     }
 
     /**
