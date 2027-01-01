@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
-    'investor_code', 'name', 'nid_name', 'category', 'reference', 'mobile', 'address',
+    'investor_code', 'name', 'name_as_per_nid', 'category', 'reference', 'mobile', 'address',
     'deed_ratio', 'start_profit_month', 'end_profit_month', 'status',
 ])]
 class Investor extends Model

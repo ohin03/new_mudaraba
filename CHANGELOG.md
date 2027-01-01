@@ -10,9 +10,13 @@ import automatically on `php artisan migrate` (migration
 ৳165,483,500 of investor capital = ৳165,483,500 allocated to sectors,
 reconciled.
 
-- New columns: `investors.nid_name`, `investors.category` (MuDaraba /
+- New columns: `investors.name_as_per_nid`, `investors.category` (MuDaraba /
   MuRabaha), `sectors.sector_code` (s01–s16) — all nullable, no behavior
-  change; the profit engine ignores them for now.
+  change; the profit engine ignores them for now. **Every column add is
+  guarded by `Schema::hasColumn`**, so databases that already have these
+  columns (pre-existing local databases) are left exactly as they are —
+  no duplicate-column error, no re-creation. The import itself never
+  overwrites: investors are matched by `investor_code`, sectors by name.
 - Opening balances are transaction-backed (2026-12-01 `add` rows), the same
   shape `OpeningBalanceService` produces — the distribution engine reads
   transactions, so December 2026 can be finalized directly.

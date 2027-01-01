@@ -6,6 +6,7 @@ use App\Models\Sector;
 use App\Models\User;
 use Database\Seeders\December2026Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The December 2026 reference figures — from the user-provided Excel lists
@@ -29,7 +30,7 @@ it('imports all December 2026 investors and sectors with reconciled balances', f
         ->and(Investor::where('investor_code', 'i01')->value('name'))->toBe('Afzal B')
         ->and(Investor::where('investor_code', 'i156')->value('name'))->toBe('Morsheda Akter Monika')
         ->and(Investor::where('investor_code', 'i507')->value('category'))->toBe('MuRabaha')
-        ->and(Investor::where('investor_code', 'i501')->value('nid_name'))->toBe('Imran')
+        ->and(Investor::where('investor_code', 'i501')->value('name_as_per_nid'))->toBe('Imran')
         ->and(Sector::where('sector_code', 's10')->value('name'))->toBe('China House BD')
         ->and(Sector::where('name', 'A/R')->value('sector_code'))->toBe('s16');
 
@@ -94,4 +95,22 @@ it('imported investors can log in against the E0001 superadmin and appear in the
     expect(auth()->check())->toBeTrue()
         ->and(Investor::count())->toBe(163)
         ->and(Sector::count())->toBe(16);
+});
+
+it('never creates duplicate columns when the schema already has them (the pre-existing local database case)', function () {
+    // The attribute columns already exist — created earlier by this same
+    // migration at RefreshDatabase time, or already present on a database
+    // like the user's local one. Re-running up() must be a silent no-op:
+    // no duplicate-column error, no data changes.
+    expect(Schema::hasColumn('investors', 'name_as_per_nid'))->toBeTrue()
+        ->and(Schema::hasColumn('investors', 'category'))->toBeTrue()
+        ->and(Schema::hasColumn('sectors', 'sector_code'))->toBeTrue();
+
+    $migration = require database_path('migrations/2027_01_02_000001_import_december_2026_master_data.php');
+    $migration->up();
+    $migration->up(); // twice — fully idempotent
+
+    expect(Schema::hasColumn('investors', 'name_as_per_nid'))->toBeTrue()
+        ->and(Investor::count())->toBe(0)   // testing env: import skipped, nothing written
+        ->and(Sector::count())->toBe(0);
 });

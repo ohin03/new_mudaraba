@@ -87,7 +87,7 @@ class December2026Seeder extends Seeder
                 $investor = Investor::create([
                     'investor_code' => $inv['code'],
                     'name' => $inv['name'],
-                    'nid_name' => $inv['nid_name'],
+                    'name_as_per_nid' => $inv['name_as_per_nid'],
                     'category' => $inv['category'],
                     'reference' => null,
                     'mobile' => null,
