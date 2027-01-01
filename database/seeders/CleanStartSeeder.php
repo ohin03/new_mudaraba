@@ -54,6 +54,23 @@ class CleanStartSeeder extends Seeder
 {
     public function run(): void
     {
+        // GUARD (since 2027-01-02) — this seeder TRUNCATES every table below,
+        // including users and menus. Refuse to run it on a database that
+        // already has data: one accidental `db:seed` / entrypoint auto-seed
+        // must never wipe a live database again. Explicit intent to wipe:
+        //   MUDARABA_FORCE_CLEAN_SEED=1 php artisan db:seed --class=CleanStartSeeder --force
+        // Non-destructive alternative for a broken sidebar / missing login:
+        //   php artisan mudaraba:ensure-superadmin
+        //   php artisan db:seed --class=MenuSeeder --force
+        //   php artisan db:seed --class=UserPermissionSeeder --force
+        if (! env('MUDARABA_FORCE_CLEAN_SEED') && $this->databaseHasData()) {
+            $this->command?->error('CleanStartSeeder SKIPPED — the database already has data and this seeder TRUNCATES everything (users, menus, permissions, investors, transactions).');
+            $this->command?->line('Repair instead: php artisan mudaraba:restore-business-data --december (menus + login are repaired non-destructively).');
+            $this->command?->line('Wipe anyway: MUDARABA_FORCE_CLEAN_SEED=1 php artisan db:seed --class=CleanStartSeeder --force');
+
+            return;
+        }
+
         // ── 0. Wipe everything ──────────────────────────────────────────
         $this->command->info('Wiping all data…');
         Schema::disableForeignKeyConstraints();
@@ -154,5 +171,17 @@ class CleanStartSeeder extends Seeder
         $this->command->info('');
         $this->command->info('  See USAGE_GUIDE.md for the step-by-step workflow.');
         $this->command->info('═══════════════════════════════════════════════════');
+    }
+
+    /** True when any core table already holds rows (users, investors, sectors or menus). */
+    private function databaseHasData(): bool
+    {
+        foreach (['users', 'investors', 'sectors', 'menus'] as $table) {
+            if (Schema::hasTable($table) && DB::table($table)->exists()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

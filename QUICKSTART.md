@@ -96,6 +96,24 @@ that, then `docker compose up -d --build`. Remember the entrypoint is
 baked into the image (`docker/php/entrypoint.sh`), so changing it requires
 a rebuild (`--build`), not just a restart.
 
+**Lost business data / empty investors list** — the first-run auto-seed
+could TRUNCATE a populated database when `storage/app/.seeded` was missing
+(e.g. a fresh clone paired with an existing Docker volume). That path is
+guarded now (see `DatabaseSeeder`), but if your data was already wiped,
+restore the December 2026 master data (163 investors, 16 sectors, 161
+investment + 15 sector transactions, BDT 165,483,500 reconciled):
+
+```bash
+docker compose exec app php artisan mudaraba:restore-business-data --december --dry-run   # inspect first
+docker compose exec app php artisan mudaraba:restore-business-data --december              # restore
+```
+
+It takes its own safety backup first, never overwrites existing rows,
+repairs the `E0001` login and the sidebar menus, and prints a before/after
+table report. For login problems alone, `php artisan
+mudaraba:ensure-superadmin --activate` is enough (never touches business
+data).
+
 **Postgres not reachable after 30 tries** — `docker compose logs postgres`;
 if the healthcheck fails repeatedly, `make reset` wipes the DB volume and
 starts over.

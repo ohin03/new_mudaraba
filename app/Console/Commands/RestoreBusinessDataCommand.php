@@ -49,6 +49,17 @@ use Symfony\Component\Process\Process;
  *      never overwritten, only missing master records, ledgers and opening
  *      transactions are created.
  *
+ *   3. The repo's December 2026 master data (database/seeders/
+ *      december_2026_data.json — the user-provided Excel lists: 163
+ *      investors i01–i156 MuDaraba + i501–i507 MuRabaha, 16 sectors with
+ *      s-codes, opening balances on BOTH ledger + transaction basis —
+ *      BDT 165,483,500 reconciled on both sides):
+ *        php artisan mudaraba:restore-business-data --december
+ *
+ *      The canonical recovery source for the 2027-01-02 auto-seed wipe.
+ *      Reports which investor codes already exist (they are never modified)
+ *      BEFORE writing anything, so a partial restore is never a surprise.
+ *
  * Safety rails (mirrors the reset command):
  *   - Takes its own safety backup of the LIVE database first (pg_dump on
  *     PostgreSQL, file copy on SQLite) and refuses to run without one
@@ -103,6 +114,7 @@ class RestoreBusinessDataCommand extends Command
     protected $signature = 'mudaraba:restore-business-data
         {dump? : Path to a pg_dump custom-format backup (e.g. the pre-reset dump)}
         {--january : Restore the January 2026 opening state from the repo data (no dump needed)}
+        {--december : Restore the December 2026 master data from the repo data (no dump needed)}
         {--force : Allow restoring even when business tables are not empty}
         {--dry-run : Inspect the backup and report only — change nothing}
         {--with-users : Also restore users/employees MISSING from the dump (never overwrites)}
@@ -110,7 +122,7 @@ class RestoreBusinessDataCommand extends Command
         {--skip-backup : Proceed even when the pre-restore safety backup could not be taken}
         {--username=E0001 : Superadmin login verified after the restore}';
 
-    protected $description = 'Restore business data (investors, sectors, transactions, balances, profits) from a backup or the repo January 2026 opening state — never touches existing users/logins';
+    protected $description = 'Restore business data (investors, sectors, transactions, balances, profits) from a backup, the repo January 2026 opening state, or the December 2026 master data — never touches existing users/logins';
 
     public function handle(): int
     {
@@ -118,8 +130,8 @@ class RestoreBusinessDataCommand extends Command
         $january = (bool) $this->option('january');
         $dryRun = (bool) $this->option('dry-run');
 
-        if (($dump === null) === ! $january) {
-            $this->error('Give exactly one source: a dump file path OR --january.');
+        if ((($dump !== null) ? 1 : 0) + ($january ? 1 : 0) + ((bool) $this->option('december') ? 1 : 0) !== 1) {
+            $this->error('Give exactly one source: a dump file path, --january, or --december.');
 
             return self::FAILURE;
         }
@@ -151,9 +163,14 @@ class RestoreBusinessDataCommand extends Command
 
         $before = $this->tableCounts($this->restoreTables());
 
-        return $january
-            ? $this->restoreJanuary($before, $dryRun)
-            : $this->restoreFromDump((string) $dump, $before, $dryRun);
+        if ($january) {
+            return $this->restoreJanuary($before, $dryRun);
+        }
+        if ((bool) $this->option('december')) {
+            return $this->restoreDecember($before, $dryRun);
+        }
+
+        return $this->restoreFromDump((string) $dump, $before, $dryRun);
     }
 
     /* ════════════════════════════════════════════════════════════════
@@ -605,6 +622,84 @@ class RestoreBusinessDataCommand extends Command
         });
 
         $this->finishRestore($before, 'january_json');
+        $this->line(sprintf('  Cash in Hand: %s', number_format($invTotal - $secTotal)));
+
+        return self::SUCCESS;
+    }
+
+    /* ════════════════════════════════════════════════════════════════
+       Source 3 — December 2026 master data (repo JSON, any driver)
+       The canonical recovery source for the 2027-01-02 auto-seed wipe.
+       ════════════════════════════════════════════════════════════════ */
+
+    private function restoreDecember(array $before, bool $dryRun): int
+    {
+        $path = database_path('seeders/december_2026_data.json');
+        $data = json_decode((string) file_get_contents($path), true);
+        if (! is_array($data) || ! isset($data['investors'], $data['sectors'])) {
+            $this->error("Invalid December 2026 data file: {$path}");
+
+            return self::FAILURE;
+        }
+
+        $invTotal = (int) array_sum(array_column($data['investors'], 'amount'));
+        $secTotal = (int) array_sum(array_column($data['sectors'], 'amount'));
+        $depositors = count(array_filter($data['investors'], fn ($i) => $i['amount'] > 0));
+        $funded = count(array_filter($data['sectors'], fn ($s) => $s['amount'] > 0));
+        $this->info(sprintf(
+            'December 2026 master data: %d investors (%d with opening balance), %d sectors (%d funded) — investment %s, allocated %s.',
+            count($data['investors']), $depositors, count($data['sectors']), $funded,
+            number_format($invTotal), number_format($secTotal)
+        ));
+
+        if ($invTotal !== $secTotal) {
+            $this->error("The data file does not reconcile (investors {$invTotal} vs sectors {$secTotal}) — refusing.");
+
+            return self::FAILURE;
+        }
+
+        // ── Pre-flight: master records that already exist are KEPT as-is
+        // (the import is insert-missing only) — surface them BEFORE writing
+        // so a partial restore is never a surprise. E.g. after a --january
+        // restore, i01–i158 exist with January names and would be skipped.
+        $codes = array_column($data['investors'], 'code');
+        $existingCodes = Investor::whereIn('investor_code', $codes)
+            ->orderBy('investor_code')->pluck('investor_code')->all();
+        $existingSectors = Sector::whereIn('name', array_column($data['sectors'], 'name'))->count();
+        if ($existingCodes !== [] || $existingSectors > 0) {
+            $this->warn('Existing master records are kept exactly as they are — only MISSING rows are created:');
+            if ($existingCodes !== []) {
+                $shown = array_slice($existingCodes, 0, 10);
+                $this->line('  investors already present: '.count($existingCodes)
+                    .' ('.implode(', ', $shown).(count($existingCodes) > 10 ? ', …' : '').') — skipped, never modified');
+            }
+            if ($existingSectors > 0) {
+                $this->line("  sectors already present: {$existingSectors} — s-codes filled in only where blank");
+            }
+            $this->line('  If these are stale rows you want replaced, restore a pg_dump backup instead (this command never overwrites).');
+        }
+
+        if (! $dryRun && ! $this->guardNonEmpty($before)) {
+            return self::FAILURE;
+        }
+
+        if ($dryRun) {
+            $this->comment('Dry run — nothing written.');
+
+            return self::SUCCESS;
+        }
+
+        // ── Login + sidebar repairs first (both create-only) ──────────
+        $this->call('mudaraba:ensure-superadmin', ['--username' => (string) $this->option('username')]);
+        $this->ensureMenusAndPermissions();
+
+        if ($this->call('db:seed', ['--class' => 'December2026Seeder', '--force' => true]) !== 0) {
+            $this->error('December 2026 import failed — the importer rolled back and nothing was finalized. See the error above.');
+
+            return self::FAILURE;
+        }
+
+        $this->finishRestore($before, 'december_json');
         $this->line(sprintf('  Cash in Hand: %s', number_format($invTotal - $secTotal)));
 
         return self::SUCCESS;
