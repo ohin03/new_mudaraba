@@ -1,0 +1,23 @@
+{
+  "skill_name": "mudaraba-feature",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "mudaraba: add a 'Remarks' note field to investors — editable on the investor page, shown on the investor detail",
+      "expected_output": "Follows the house chain in order: migration → model fillable/casts → permission check need (none new, reuse investors.edit token) → controller update path with validation → Inertia page form field + type update → npm run lint + build evidence → migration test note. No new menu/permission invented for a minor field.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "mudaraba: build a new admin screen 'Bank Accounts' where admins manage the pool's bank accounts (CRUD) with its own menu entry and permissions",
+      "expected_output": "Full vertical slice following repo conventions: migration + model, new permission tokens following the existing naming format, MenuSeeder + UserPermissionSeeder entries, policy/middleware-guarded routes with correct route naming, controller with DB transaction + AuditService logging, Inertia page under Pages/<Area>/ with types, Ziggy routes, sidebar menu, lint+build verification, and a Pest test file created even though the suite can't run in the sandbox.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "add a quick 'duplicate investor' button to the mudaraba investor list page",
+      "expected_output": "The agent recognizes this creates a second investor row in a financial system and asks about the intended semantics first (what copies — investments? ledgers? nothing?) instead of blindly cloning; then implements following conventions with an audit log entry.",
+      "files": []
+    }
+  ]
+}

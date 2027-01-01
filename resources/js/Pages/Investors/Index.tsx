@@ -14,7 +14,7 @@ import { PageTransition, EmptyState } from "@/Components/common";
 
 interface Investor {
     id: number;
-    investor_code: number;
+    investor_code: string;
     name: string;
     reference: string | null;
     mobile: string | null;
@@ -45,7 +45,7 @@ interface Props {
 const tierBadge = (ratio: string) => {
     if (ratio === "100") return <Badge variant="success">Tier 100%</Badge>;
     if (ratio === "80") return <Badge variant="warning">Tier 80%</Badge>;
-    return <Badge variant="info">Tier 60%</Badge>;
+    return <Badge variant="info">Tier {ratio}%</Badge>;
 };
 
 const statusBadge = (status: string) => {
@@ -94,7 +94,7 @@ export default function InvestorsIndex({ investors, filters }: Props) {
                     </div>
                     <div>
                         <h1 className="font-display text-2xl font-bold tracking-tight">Investors</h1>
-                        <p className="text-sm text-muted">{investors.total} total investors across 3 deed tiers</p>
+                        <p className="text-sm text-muted">{investors.total} total investors across all deed tiers</p>
                     </div>
                 </div>
 
@@ -176,7 +176,7 @@ export default function InvestorsIndex({ investors, filters }: Props) {
                                             <TableRow key={inv.id}>
                                                 <TableCell>
                                                     <Link href={route("investors.show", inv.id)} className="inline-flex">
-                                                        <Badge variant="outline" className="font-num">#{inv.investor_code}</Badge>
+                                                        <Badge variant="outline" className="font-num">{inv.investor_code}</Badge>
                                                     </Link>
                                                 </TableCell>
                                                 <TableCell className="font-medium">

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
-    'name', 'reference', 'mobile', 'address',
+    'investor_code', 'name', 'reference', 'mobile', 'address',
     'deed_ratio', 'start_profit_month', 'end_profit_month', 'status',
 ])]
 class Investor extends Model
@@ -18,10 +18,75 @@ class Investor extends Model
     use HasFactory, SoftDeletes;
 
     protected $casts = [
-        'deed_ratio' => 'string',   // stored as enum string for portability
+        'deed_ratio' => 'string',   // whole percent 1–100, stored as string
         'start_profit_month' => 'date',
         'end_profit_month' => 'date',
     ];
+
+    protected static function booted(): void
+    {
+        // Every investor always gets a unique i-number (i01, i02 …). The
+        // assignment lives here — not in the controller — so every creation
+        // path (forms, seeders, imports) is covered. An explicit
+        // investor_code (user-supplied ID) is respected as-is; the unique
+        // constraint remains the last line of defence.
+        static::creating(function (self $investor) {
+            if (blank($investor->investor_code)) {
+                $investor->investor_code = self::nextCode();
+            }
+        });
+    }
+
+    /* -------------------------------------------------------
+     * Investor ID (i-format)
+     * ----------------------------------------------------- */
+
+    /**
+     * Normalize a user-supplied investor ID to the canonical i-format.
+     *
+     * Accepts: "i01", "I07", "i 7", "7", "i101" → "i01", "i07", "i07", "i07", "i101".
+     * Returns null when blank or not recognizable as an i-number ≥ 1.
+     */
+    public static function normalizeCode(?string $raw): ?string
+    {
+        $raw = trim((string) $raw);
+        if ($raw === '') {
+            return null;
+        }
+
+        $raw = strtolower(preg_replace('/\s+/', '', $raw));
+
+        // A bare number ("7") means the i-prefixed code.
+        if (ctype_digit($raw)) {
+            $raw = 'i'.$raw;
+        }
+
+        if (! preg_match('/^i(\d+)$/', $raw, $m)) {
+            return null;
+        }
+
+        $number = (int) $m[1];
+        if ($number < 1) {
+            return null;
+        }
+
+        return 'i'.str_pad((string) $number, 2, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * The next free investor ID in i-format (i01, i02, …), considering
+     * soft-deleted investors so codes are never reused.
+     */
+    public static function nextCode(): string
+    {
+        $max = Investor::withTrashed()
+            ->get(['investor_code'])
+            ->map(fn (self $investor) => (int) substr((string) $investor->investor_code, 1))
+            ->filter(fn (int $n) => $n > 0)
+            ->max() ?? 0;
+
+        return 'i'.str_pad((string) ($max + 1), 2, '0', STR_PAD_LEFT);
+    }
 
     public function investmentTransactions(): HasMany
     {
@@ -63,7 +128,7 @@ class Investor extends Model
     }
 
     /**
-     * Convenience: deed ratio as a float (1.0 / 0.8 / 0.6) for profit calcs.
+     * Convenience: deed ratio as a float (e.g. 1.0 / 0.8 / 0.75) for profit calcs.
      */
     public function deedRatioFloat(): float
     {

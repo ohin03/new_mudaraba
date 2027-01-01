@@ -64,13 +64,14 @@ On first run, the entrypoint automatically:
 - Generates `APP_KEY`
 - Waits for Postgres
 - Runs all migrations
-- Seeds the database (superadmin user, menus, permissions, 150 investors, 16 sectors, directors)
+- Seeds the database once (`CleanStartSeeder`: superadmin `E0001`, menus, permissions, 16 sectors, 158 investors — all balances zero; load the July 2026 demo data with `make seed-demo`)
 
-Wait ~60 seconds, then verify all 4 services are up:
+Wait ~60 seconds, then verify all 3 services are up:
 
 ```bash
 docker compose ps
-# Expected: postgres (healthy), app (Up), nginx (Up), node (Up)
+# Expected: postgres (healthy), app (Up), nginx (Up)
+# (the Vite HMR `node` service is optional — start it with `make dev`)
 ```
 
 ### 3. Open the app
@@ -80,7 +81,13 @@ docker compose ps
   - Username: `E0001`
   - Password: `Mudaraba@2026`
 
-You should land on the dashboard with KPI cards showing the January 2026 seed data (150 investors, BDT 137M total investment).
+You land on the dashboard with zero balances (clean start — blank canvas for
+step-by-step testing). To load the canonical July 2026 "For Sajid" reference
+data (150 investors, 16 sectors, full profit history), run:
+
+```bash
+make seed-demo
+```
 
 See [`QUICKSTART.md`](./QUICKSTART.md) for troubleshooting common issues (port conflicts, encryption key, DB connection, etc.).
 
@@ -134,13 +141,13 @@ DB_PASSWORD=secret
 php artisan migrate:fresh --seed
 ```
 
-You should see the seeder output:
-```
-🎉 January 2026 data loaded!
-  Investors:              150
-  Sectors:                16
-  Total Investment:       137,022,000
-  Login: E0001 / Mudaraba@2026
+This loads `DatabaseSeeder` → **CleanStartSeeder**: superadmin login
+(`E0001 / Mudaraba@2026`), 16 sectors, 158 investors, menus + permissions —
+all balances zero (blank canvas). To load the canonical July 2026 "For Sajid"
+reference data instead:
+
+```bash
+php artisan db:seed --class=July2026Seeder --force
 ```
 
 ### 5. Build the frontend
@@ -170,8 +177,10 @@ App: http://localhost:8000 → login `E0001 / Mudaraba@2026`.
 | `make start` | Build + start all services |
 | `make stop` | Stop containers (keep data) |
 | `make down` | Stop + remove containers (keep DB) |
-| `make reset` | Full reset — wipes DB + node_modules volumes |
+| `make reset` | Full reset — wipes DB volume + seed marker, starts fresh |
 | `make rebuild` | Rebuild images from scratch (no-cache) |
+| `make dev` | Also start the Vite HMR server (profile `dev`) |
+| `make seed-demo` | Load the July 2026 "For Sajid" reference data |
 | `make migrate` | Run pending migrations |
 | `make fresh` | Fresh migrate + seed (wipes DB) |
 | `make test` | Run all Pest tests |
@@ -185,8 +194,12 @@ App: http://localhost:8000 → login `E0001 / Mudaraba@2026`.
 
 | Command | What it does |
 |---------|-------------|
-| `php artisan serve` | Start dev server at :8000 |
-| `php artisan migrate:fresh --seed` | Wipe + migrate + seed |
+| `make serve` | **Fast** dev server (opcache + 4 workers) at :8000 — `PORT=8081 make serve` to change |
+| `bash scripts/serve-dev.sh --port=8081` | Same, without make |
+| `php artisan serve` | Plain dev server at :8000 (slow — no opcache, single worker; see Troubleshooting) |
+| `php artisan migrate:fresh --seed` | Wipe + migrate + seed (dev — also wipes users) |
+| `php artisan mudaraba:reset-business-data` | Production-safe reset: wipes business data, keeps users/logins (see USAGE_GUIDE "Starting Over") |
+| `bash reset-production.sh` | VPS one-shot: backup → reset → smoke check |
 | `php artisan test` | Run all Pest tests |
 | `php artisan test --filter=AuditLogTest` | Run a single test file |
 | `vendor/bin/pint` | Run Pint formatter |
@@ -255,7 +268,7 @@ The full list lives in [`.env.example`](./.env.example). The variables you'll mo
 
 ## First Run — Login & Smoke Test
 
-After booting the app, log in with `E0001 / Mudaraba@2026` and click through these to verify the system is working:
+After booting the app, log in with `E0001 / Mudaraba@2026` and click through these to verify the system is working. If you started from the default clean state, run `make seed-demo` first — the checks below assume the July 2026 reference data.
 
 1. **Dashboard** (`/dashboard`) — 5 KPI cards (Total Investment, Cash in Hand, This Month Profit, M/Y Profit YTD, Active Investors) + 3 charts + recent activity feed
 2. **Investors** (`/investors`) — list of 150 investors with tier badges (100/80/60)
@@ -335,28 +348,30 @@ php artisan test
 
 | File | What it covers |
 |------|---------------|
-| `tests/Feature/ParityTest.php` | Verifies the 8-phase engine reproduces Excel math (Z2, X2, Y2, AG182, AG184, AG186, retained 71/29 split, idempotency) |
-| `tests/Unit/ProfitCalculatorServiceTest.php` | Unit tests for the calculation service |
-| `tests/Feature/AuditLogTest.php` | 14 tests covering every financial mutation's audit trail |
-| `tests/Feature/AuthTest.php` | Login, logout, invalid credentials, inactive users |
-| `tests/Feature/PermissionTest.php` | RBAC enforcement at route + sidebar level |
-| `tests/Feature/InvestorTest.php` | Investor CRUD + validation + soft deletes |
-| `tests/Feature/SectorTest.php` | Sector CRUD |
-| `tests/Feature/DirectorTest.php` | Director CRUD + is_my toggle |
-| `tests/Feature/InvestmentTransactionTest.php` | Add/withdraw + DueManager integration |
-| `tests/Feature/SectorProfitTest.php` | Sector profit entry + finalize transition |
-| `tests/Feature/InvestorProfitViewTest.php` | The "For Sajid" page renders correctly |
-| `tests/Feature/MonthCloseTest.php` | Lock/unlock workflow |
-| `tests/Feature/ProfitAdjustmentTest.php` | Fund A / Fund B / Direct adjustments |
-| `tests/Feature/RetainedEarningsTest.php` | 71/29 split + distribution |
-| `tests/Feature/LedgerUpdateTest.php` | Due ledger updates + rollback-on-edit |
-| `tests/Feature/ExportTest.php` | PDF + Excel exports |
-| `tests/Feature/DashboardTest.php` | Dashboard loads + KPI aggregation |
-| `tests/Feature/InvestorLedgerTest.php` | Investor ledger report |
-| `tests/Feature/SectorLedgerTest.php` | Sector ledger report |
-| `tests/Feature/MYLedgerTest.php` | M/Y ledger report |
-| `tests/Feature/InvestmentProfitReportTest.php` | Investment profit report |
-| `tests/Feature/OpeningBalanceTest.php` | Opening balance bulk update |
+| `tests/Feature/InvestorCodeTest.php` | Investor IDs (i01, i02 …): normalization variants, next-free-code, soft-delete non-reuse, auto-assign on model creation (seeders), create-form suggestion, custom ID accepted, duplicate/invalid rejected |
+| `tests/Feature/OpeningBalanceImportTest.php` | Opening-balance Excel import: auth gate, template download layout, match by ID (loose variants), name fallback, ID-vs-name mismatch warning, unmatched-row errors, blank-cell keeps value, explicit 0, comma amounts, missing sheet |
+| **(not yet written — planned)** `tests/Feature/ParityTest.php` | Verifies the 8-phase engine reproduces Excel math (Z2, X2, Y2, AG182, AG184, AG186, retained 71/29 split, idempotency) |
+| **(not yet written — planned)** `tests/Unit/ProfitCalculatorServiceTest.php` | Unit tests for the calculation service |
+| **(not yet written — planned)** `tests/Feature/AuditLogTest.php` | 14 tests covering every financial mutation's audit trail |
+| **(not yet written — planned)** `tests/Feature/AuthTest.php` | Login, logout, invalid credentials, inactive users |
+| **(not yet written — planned)** `tests/Feature/PermissionTest.php` | RBAC enforcement at route + sidebar level |
+| **(not yet written — planned)** `tests/Feature/InvestorTest.php` | Investor CRUD + validation + soft deletes |
+| **(not yet written — planned)** `tests/Feature/SectorTest.php` | Sector CRUD |
+| **(not yet written — planned)** `tests/Feature/DirectorTest.php` | Director CRUD + is_my toggle |
+| **(not yet written — planned)** `tests/Feature/InvestmentTransactionTest.php` | Add/withdraw + DueManager integration |
+| **(not yet written — planned)** `tests/Feature/SectorProfitTest.php` | Sector profit entry + finalize transition |
+| **(not yet written — planned)** `tests/Feature/InvestorProfitViewTest.php` | The "For Sajid" page renders correctly |
+| **(not yet written — planned)** `tests/Feature/MonthCloseTest.php` | Lock/unlock workflow |
+| **(not yet written — planned)** `tests/Feature/ProfitAdjustmentTest.php` | Fund A / Fund B / Direct adjustments |
+| **(not yet written — planned)** `tests/Feature/RetainedEarningsTest.php` | 71/29 split + distribution |
+| **(not yet written — planned)** `tests/Feature/LedgerUpdateTest.php` | Due ledger updates + rollback-on-edit |
+| **(not yet written — planned)** `tests/Feature/ExportTest.php` | PDF + Excel exports |
+| **(not yet written — planned)** `tests/Feature/DashboardTest.php` | Dashboard loads + KPI aggregation |
+| **(not yet written — planned)** `tests/Feature/InvestorLedgerTest.php` | Investor ledger report |
+| **(not yet written — planned)** `tests/Feature/SectorLedgerTest.php` | Sector ledger report |
+| **(not yet written — planned)** `tests/Feature/MYLedgerTest.php` | M/Y ledger report |
+| **(not yet written — planned)** `tests/Feature/InvestmentProfitReportTest.php` | Investment profit report |
+| **(not yet written — planned)** `tests/Feature/OpeningBalanceTest.php` | Opening balance bulk update |
 
 ### E2E tests (Playwright)
 
@@ -364,7 +379,7 @@ Browser-level end-to-end tests for the golden path: login → dashboard → sect
 
 | File | What it covers |
 |------|---------------|
-| `tests/e2e/golden-path.spec.ts` | Login, dashboard KPIs, sector profit grid, canonical July 2026 totals (Z2, X2), investor profit grid, Excel export (`For Sajid - July_2026.xlsx`), logout + invalid-login + unauthenticated-redirect edge cases |
+| **(not yet written — planned)** `tests/e2e/golden-path.spec.ts` | Login, dashboard KPIs, sector profit grid, canonical July 2026 totals (Z2, X2), investor profit grid, Excel export (`For Sajid - July_2026.xlsx`), logout + invalid-login + unauthenticated-redirect edge cases |
 
 #### Running E2E tests
 
@@ -483,7 +498,91 @@ lighthouse http://localhost:8080/login --output html --output-path ./lighthouse-
 | N+1 elimination | Eager-load relationships (`with()`) on all list queries | All controllers |
 | Row virtualization | Only visible rows + 8 overscan in DOM for 150+ investor grid | `InvestorProfit/Index.tsx` via `@tanstack/react-virtual` |
 | Vite asset fingerprinting | Content-hashed CSS/JS filenames with 1-year cache headers | Nginx config + Vite build |
-| OPcache | PHP opcode cache enabled with 128MB | `php.ini` (production) |
+| OPcache | PHP opcode cache enabled, 20k files, 192MB | `docker/php/php.ini` |
+| PHP-FPM pool sized for concurrency | 20 workers (stock default is 5 — everything queues) + `pm.max_requests` recycling | `docker/php/php-fpm.conf` via docker-compose |
+| vendor/ off the bind mount | Composer dependencies live in a named volume inside the Docker VM filesystem — ~10k files no longer cross the mount per request | `docker-compose.yml` + entrypoint |
+| Asset cache headers | nginx serves `/build/*` with `immutable` long TTL (Vite content-hashes filenames) | `docker/nginx/default.conf` |
+
+---
+
+## Troubleshooting — Slow Pages on Localhost
+
+If every page, login, and action is uniformly slow under bare-metal
+`php artisan serve` (Docker users: `docker/php/php.ini` already enables
+OPcache), the usual causes are:
+
+### 1. Plain `php artisan serve` runs without OPcache and single-threaded
+
+PHP's CLI server has `opcache.enable_cli=0` by default, so Laravel's entire
+framework (thousands of PHP files) is recompiled on **every request** — on
+Windows with antivirus this alone commonly adds 1–3s per page. It also runs
+single-threaded, so asset requests queue up behind each other.
+
+**Fix** — use the bundled fast server instead:
+
+```bash
+bash scripts/serve-dev.sh --port=8081
+# or: make serve            (default :8000)
+# or: PORT=8081 make serve
+```
+
+It enables OPcache for the CLI server (via `PHP_INI_SCAN_DIR`) and starts 4
+parallel workers (`PHP_CLI_SERVER_WORKERS`). It passes `--no-reload`, which
+only means: after editing `.env`, restart the server manually — code edits
+still hot-reload through OPcache revalidation.
+
+> Requires a PHP build with the opcache extension (standard everywhere:
+> php.net builds, XAMPP, Laragon, Homebrew, distro packages). Verify with
+> `php -m | grep opcache`.
+
+### 2. Telescope is recording every request
+
+Telescope (debug profiler) logs every request, query, cache op, and model
+action into the database. It is **off by default** since 2026-12-30
+(`TELESCOPE_ENABLED=false` in `.env.example` / `.env.production`). If your
+local `.env` predates that, add the line yourself:
+
+```bash
+echo "TELESCOPE_ENABLED=false" >> .env
+```
+
+Only turn it on while debugging, and run `php artisan migrate` first so its
+tables exist.
+
+### 3. Stale `public/hot` file after stopping the Vite dev server
+
+If `public/hot` exists (left over from `npm run dev` / `make dev`), Laravel
+serves assets from the Vite dev server on :5173 — if that server is no
+longer running, every page load stalls waiting for it:
+
+```bash
+rm -f public/hot    # then hard-refresh the browser
+```
+
+### 4. Docker users
+
+The Docker setup already runs OPcache + php-fpm + nginx, with additional
+optimizations since 2026-12-30: `vendor/` lives in a named volume (inside
+the Docker VM filesystem, not on the bind mount), the FPM pool has 20
+workers instead of the stock 5, OPcache is sized for the dependency tree,
+and `/build` assets get immutable cache headers.
+
+**One-time note after pulling this change:** the vendor volume starts
+empty, so the first boot runs a fresh `composer install` (a few minutes —
+watch `docker compose logs app`). After that, boots are fast. Your database
+volume is untouched.
+
+If it is still slow, confirm Telescope is off
+(`docker compose exec app php artisan about | grep -i telescope`) and that
+the project folder is not on a slow network share.
+
+### 5. Keep the project folder out of file-sync tools
+
+The dev SQLite database (`DB_DATABASE=mudaraba`, created in the repo root)
+is written on every request — session + cache writes. If the project folder
+lives in OneDrive/Dropbox/Google Drive, every request triggers sync churn
+and SQLite lock contention, which makes everything feel sluggish. Move the
+project to a plain local folder (`~/code/`, `C:\dev\`).
 
 ---
 

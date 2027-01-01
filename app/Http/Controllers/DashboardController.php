@@ -16,6 +16,12 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
+    /** Colors cycled through for the (dynamic) tier distribution cards. */
+    private const TIER_PALETTE = [
+        '#10B981', '#F59E0B', '#06B6D4', '#8B5CF6',
+        '#EF4444', '#3B82F6', '#84CC16', '#EC4899',
+    ];
+
     public function index(Request $request): Response
     {
         $user = $request->user();
@@ -101,9 +107,9 @@ class DashboardController extends Controller
                 'totalInvestors' => $totalInvestors,
                 'trendMonths' => $trendMonths,
                 'sectorAllocation' => $sectorAllocation,
-                'tier100' => $tierCounts->get('100', 0),
-                'tier80' => $tierCounts->get('80', 0),
-                'tier60' => $tierCounts->get('60', 0),
+                // Investors may now hold any 1–100 deed ratio — keep the raw
+                // distribution and shape it for the view further down.
+                'tierCounts' => $tierCounts,
                 'hasData' => $totalInvestment > 0 || $currentMonthProfit > 0,
                 'cashFlow' => [
                     'totalCollected'     => $totalCollected,
@@ -200,11 +206,18 @@ class DashboardController extends Controller
             ],
             'trend' => $data['trendMonths'],
             'sectorAllocation' => $data['sectorAllocation'],
-            'tierDistribution' => [
-                ['name' => 'Tier 100%', 'value' => $data['tier100'], 'color' => '#10B981'],
-                ['name' => 'Tier 80%',  'value' => $data['tier80'],  'color' => '#F59E0B'],
-                ['name' => 'Tier 60%',  'value' => $data['tier60'],  'color' => '#06B6D4'],
-            ],
+            // Dynamic tier distribution — one card per distinct deed ratio,
+            // highest first. Custom tiers set via the drag slider appear too.
+            'tierDistribution' => collect($data['tierCounts'] ?? collect())
+                ->sortByDesc(fn ($count, $ratio) => (int) $ratio)
+                ->map(fn ($count, $ratio) => ['ratio' => $ratio, 'count' => (float) $count])
+                ->values()
+                ->map(fn ($tier, $i) => [
+                    'name'  => "Tier {$tier['ratio']}%",
+                    'value' => $tier['count'],
+                    'color' => self::TIER_PALETTE[$i % count(self::TIER_PALETTE)],
+                ])
+                ->toArray(),
             'cashFlow' => $data['cashFlow'],
             'recentActivity' => $recentActivity->values(),
             'hasData' => $data['hasData'],

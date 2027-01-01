@@ -20,6 +20,7 @@ This guide walks through the complete monthly workflow of the Mudaraba Profit Ma
 10. [Step 9: Review Reports](#step-9-review-reports)
 11. [Monthly Workflow Checklist](#monthly-workflow-checklist)
 12. [When to Do What](#when-to-do-what)
+13. [Setting Up Opening Balances (One-Time)](#setting-up-opening-balances-one-time)
 
 ---
 
@@ -59,6 +60,20 @@ Phase 8: M/Y profit       my_profit = X2 − AG182,  my_ratio = my_profit / X2 �
 | 100% | 100 | Investor gets 100% of their entitled profit share |
 | 80% | 80 | Investor gets 80% — M/Y keeps the remaining 20% |
 | 60% | 60 | Investor gets 60% — M/Y keeps the remaining 40% |
+
+### Investor IDs (i-Numbers)
+
+Every investor has a **unique, permanent ID** in the format `i01`, `i02`, `i03` …
+
+- **Auto-assign**: when creating an investor (`/investors/new`), leave the
+  "Investor ID" field blank and the system assigns the next free number
+  (shown as the placeholder, e.g. "Auto: i05").
+- **Custom ID**: type your own ID if needed — the field accepts `i01`, `i02`
+  style codes, and loose variants like `7`, `i7` or `I 07` are canonicalized
+  to `i07`. Duplicate IDs are rejected.
+- **Permanent**: the ID never changes and is never reused — even after an
+  investor is deactivated (soft-delete). It is the key used by the Opening
+  Balances Excel import to match rows, so keep it stable.
 
 ---
 
@@ -382,6 +397,86 @@ Here's the checklist the M/Y follows every month:
 | Review reports | Anytime for audit | As needed |
 | Profit adjustments (Fund A/B/Direct) | When correcting errors or adjusting | As needed |
 | Opening balances | Only once at system startup | One-time |
+| Full business-data reset | Starting over: re-enter investors/sectors from scratch | Rare (deliberate) |
+
+---
+
+## Starting Over: Full Business-Data Reset
+
+If you want to wipe **all business data** (investors, sectors, directors,
+transactions, balances, monthly profits, retained earnings, adjustments) and
+re-enter everything from scratch — while keeping **all users and passwords**
+so nobody is locked out — run this on the server:
+
+```bash
+cd /var/www/inventoryos.com/mudaraba
+bash reset-production.sh
+```
+
+It backs up the database first (pg_dump), then runs
+`php artisan mudaraba:reset-business-data`, which:
+
+1. Asks for confirmation (aborts cleanly on "no" — nothing changes).
+2. Takes its own pg_dump backup into `storage/app/private/backups/`.
+3. Empties every business table (new records start from ID 1 again).
+4. Prints a per-table verification report — every table must show `✓`.
+5. Records the reset in the audit log.
+
+After the reset every list is empty and every balance is 0. Log in with the
+**existing** credentials and start adding investors from scratch. To restore
+the pre-reset data if ever needed, use the printed dump with `pg_restore`
+into a scratch database first — never over the live DB directly.
+
+> This is different from the Month Reset page (deletes one month's
+> calculation) and from the dev-only `CleanStartSeeder` (which would also
+> wipe your users). Only run the full reset when you really mean it.
+
+---
+
+## Setting Up Opening Balances (One-Time)
+
+**Where**: Sidebar → **Opening** → **Opening Balances** (`/opening`) — superadmin only.
+
+Opening balances initialize the due ledgers when the system starts with real
+money already invested. There are two ways to set the **Investor** balances:
+manually in the table, or by importing an Excel file.
+
+### Manual entry (Investors tab)
+
+1. Fill **Capital Due** and **Profit Due** next to each investor
+   (each row shows the investor's ID badge, e.g. `i01`).
+2. Click **Save All**.
+
+### Excel import (Investors tab)
+
+1. Click **Download Template** — the file lists every investor with their
+   unique **Investor ID** (`i01, i02, i03 …`) and **Name** pre-filled, plus
+   their current ledger values as reference.
+2. Open the file and fill in **Capital Due** and **Profit Due** for the
+   investors you want to set:
+   - Leave a cell **blank** to keep the existing value unchanged;
+     enter `0` to explicitly set zero.
+   - Do **not** edit the Investor ID / Name / Current columns.
+3. Save and click **Import**.
+
+**How rows are matched** — automatically, no manual mapping:
+
+| Situation | Result |
+|-----------|--------|
+| Row has Investor ID (`i01`), loose forms like `7`/`i7`/`I 07` also work | Matched by ID (authoritative) |
+| Investor ID cell empty | Matched by exact Name (case-insensitive) |
+| ID matches but the name in the file differs | Balance applied to the system investor; a warning is shown |
+| Neither ID nor Name matches any investor | Row reported as an error and skipped |
+
+After the import, a **results panel** shows how many investors were
+processed, the total capital/profit imported, plus any warnings or row errors
+so you can fix the file and re-upload (re-importing overwrites cleanly —
+each import is idempotent for the same file).
+
+### M/Y and Sectors tabs
+
+Set the M/Y (director) due and the sector opening balances manually in their
+tabs, then click **Save All**.
 
 ---
 

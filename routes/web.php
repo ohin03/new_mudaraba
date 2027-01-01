@@ -127,6 +127,9 @@ Route::middleware('auth')->group(function () {
         Route::put('/director/{director}', [OpeningBalanceController::class, 'updateDirector'])->name('director.update');
         Route::put('/investors', [OpeningBalanceController::class, 'updateInvestors'])->name('investors.update');
         Route::put('/sectors', [OpeningBalanceController::class, 'updateSectors'])->name('sectors.update');
+        // Excel import — template pre-filled with investor ID + name, upload matches rows automatically
+        Route::get('/investors/template', [OpeningBalanceController::class, 'investorTemplate'])->name('investors.template');
+        Route::post('/investors/import', [OpeningBalanceController::class, 'importInvestors'])->name('investors.import');
     });
 
     // Profit Adjustments (unified Fund A + Fund B + Direct)

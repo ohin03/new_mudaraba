@@ -1,0 +1,100 @@
+# Mudaraba — Docker development/production-shape stack
+#
+#   docker compose up -d --build        # start postgres + app (PHP-FPM) + nginx
+#   docker compose --profile dev up -d  # additionally start the Vite HMR server
+#
+# App:        http://localhost:${APP_PORT:-8080}
+# Login:      E0001 / Mudaraba@2026
+# First run:  entrypoint installs composer deps, generates APP_KEY,
+#             migrates and seeds once (CleanStartSeeder — empty state).
+#             Demo data: make seed-demo (July 2026 "For Sajid" reference).
+
+name: mudaraba
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mudaraba
+      POSTGRES_USER: mudaraba
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - mudaraba_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mudaraba -d mudaraba"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    # Uncomment to reach the DB from your host (pgAdmin / DBeaver etc.):
+    # ports:
+    #   - "${FORWARD_DB_PORT:-5432}:5432"
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    restart: unless-stopped
+    environment:
+      # Real env vars override .env values inside Laravel (Dotenv is immutable),
+      # so these force PostgreSQL regardless of the SQLite defaults in .env.example.
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: mudaraba
+      DB_USERNAME: mudaraba
+      DB_PASSWORD: secret
+      APP_URL: ${APP_URL:-http://localhost:8080}
+    volumes:
+      # ":cached" keeps Docker Desktop (Mac/Windows) file consistency fast;
+      # it is a harmless no-op on Linux.
+      - .:/var/www/html:cached
+      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/99-mudaraba.ini:ro
+      - ./docker/php/php-fpm.conf:/usr/local/etc/php-fpm.d/zz-mudaraba.conf:ro
+      # vendor/ lives in a named volume (inside the Docker VM filesystem) —
+      # NOT on the bind mount. ~10k PHP files would otherwise be read and
+      # stat'ed across the VM boundary on every request, the classic Docker
+      # Desktop slowdown. The entrypoint runs composer install into this
+      # volume on first boot. Code under app/, resources/, routes/ etc.
+      # stays on the bind mount and hot-reloads as usual.
+      - mudaraba_vendor:/var/www/html/vendor
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - .:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+  # Optional Vite dev server (HMR) — serves assets on :5173 and writes
+  # public/hot, which Laravel uses instead of public/build while it runs.
+  # Start with: docker compose --profile dev up -d   (or: make dev)
+  # When you stop it, delete public/hot or assets will 404:
+  #   rm -f public/hot
+  node:
+    profiles: ["dev"]
+    build:
+      context: .
+      dockerfile: docker/node.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${VITE_PORT:-5173}:5173"
+    volumes:
+      - .:/var/www/html:cached
+      # Same rationale as the app vendor volume: npm's node_modules tree
+      # (tens of thousands of files) must not live on the bind mount.
+      - mudaraba_node_modules:/var/www/html/node_modules
+    depends_on:
+      - app
+
+volumes:
+  mudaraba_db_data:
+  mudaraba_vendor:
+  mudaraba_node_modules:
