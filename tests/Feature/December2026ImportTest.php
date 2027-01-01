@@ -5,6 +5,7 @@ use App\Models\InvestorDueLedger;
 use App\Models\Sector;
 use App\Models\User;
 use Database\Seeders\December2026Seeder;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -113,4 +114,23 @@ it('never creates duplicate columns when the schema already has them (the pre-ex
     expect(Schema::hasColumn('investors', 'name_as_per_nid'))->toBeTrue()
         ->and(Investor::count())->toBe(0)   // testing env: import skipped, nothing written
         ->and(Sector::count())->toBe(0);
+});
+
+it('creates sectors with their code even when sector_code is NOT NULL (the local Postgres schema case)', function () {
+    // Reproduce the user's local database: sectors.sector_code exists but is
+    // NOT NULL without a default — a create() that omits the code fails
+    // with "null value in column sector_code violates not-null constraint".
+    Schema::table('sectors', function (Blueprint $t) {
+        $t->string('sector_code', 10)->notNull()->change();
+    });
+
+    $this->seed(December2026Seeder::class);
+
+    expect(Sector::count())->toBe(16)
+        ->and(Sector::whereNull('sector_code')->count())->toBe(0)
+        ->and(Sector::where('name', 'PK M')->value('sector_code'))->toBe('s01');
+
+    // Investors imported too — NID names never produce a null violation.
+    expect(Investor::count())->toBe(163)
+        ->and(Investor::whereNull('name_as_per_nid')->count())->toBe(0);
 });

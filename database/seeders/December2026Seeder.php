@@ -57,7 +57,13 @@ class December2026Seeder extends Seeder
 
             $createdSectors = 0;
             foreach ($data['sectors'] as $s) {
-                $sector = Sector::firstOrCreate(['name' => $s['name']], ['status' => 'active']);
+                // sector_code is passed AT CREATION — databases where the
+                // column is NOT NULL (e.g. a local schema that defines it
+                // without a default) must never see a null insert.
+                $sector = Sector::firstOrCreate(
+                    ['name' => $s['name']],
+                    ['status' => 'active', 'sector_code' => $s['code']],
+                );
                 if (blank($sector->sector_code)) {
                     $sector->update(['sector_code' => $s['code']]);
                 }
@@ -87,7 +93,9 @@ class December2026Seeder extends Seeder
                 $investor = Investor::create([
                     'investor_code' => $inv['code'],
                     'name' => $inv['name'],
-                    'name_as_per_nid' => $inv['name_as_per_nid'],
+                    // '' rather than null — survives local schemas that
+                    // define the column NOT NULL; identical on nullable ones.
+                    'name_as_per_nid' => $inv['name_as_per_nid'] ?? '',
                     'category' => $inv['category'],
                     'reference' => null,
                     'mobile' => null,
