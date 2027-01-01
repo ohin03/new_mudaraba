@@ -1,0 +1,1401 @@
+{
+    "_meta": {
+        "source": "Investors_List_and_Codes_December_2026.xlsx + Sectors_List_and_Codes_December_2026.xlsx (user-provided)",
+        "extracted": "2027-01-01",
+        "note": "December 2026 master snapshot. deed is resolved from january_2026_data.json by (whitespace-insensitive) name match; null = new investor, defaults to 100 (review in UI). amounts are opening balances as of 2026-12."
+    },
+    "totals": {
+        "total_investors": 163,
+        "total_investment": 165483500,
+        "total_sectors": 16,
+        "total_sector_investment": 165483500
+    },
+    "investors": [
+        {
+            "code": "i01",
+            "name": "Afzal B",
+            "nid_name": "Kazi Afzal Noor",
+            "category": "MuDaraba",
+            "amount": 4700000,
+            "deed": "100"
+        },
+        {
+            "code": "i02",
+            "name": "Topu",
+            "nid_name": "Kazi Anwar Noor",
+            "category": "MuDaraba",
+            "amount": 600000,
+            "deed": "100"
+        },
+        {
+            "code": "i03",
+            "name": "Papun",
+            "nid_name": null,
+            "category": "MuDaraba",
+            "amount": 1000000,
+            "deed": "100"
+        },
+        {
+            "code": "i04",
+            "name": "Lova Apu (papun)",
+            "nid_name": null,
+            "category": "MuDaraba",
+            "amount": 200000,
+            "deed": "100"
+        },
+        {
+            "code": "i05",
+            "name": "Biva Apu",
+            "nid_name": null,
+            "category": "MuDaraba",
+            "amount": 400000,
+            "deed": "100"
+        },
+        {
+            "code": "i06",
+            "name": "Yahia b",
+            "nid_name": null,
+            "category": "MuDaraba",
+            "amount": 1500000,
+            "deed": "100"
+        },
+        {
+            "code": "i07",
+            "name": "Atika",
+            "nid_name": "Atika Binte Yahia",
+            "category": "MuDaraba",
+            "amount": 300000,
+            "deed": "100"
+        },
+        {
+            "code": "i08",
+            "name": "Ichar",
+            "nid_name": "Ichar",
+            "category": "MuDaraba",
+            "amount": 400000,
+            "deed": "100"
+        },
+        {
+            "code": "i09",
+            "name": "Rasel B",
+            "nid_name": "Mohammad Moidur Rahman Rasel",
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": "100"
+        },
+        {
+            "code": "i10",
+            "name": "Anis B Shahi",
+            "nid_name": "MD Anisur Rahman",
+            "category": "MuDaraba",
+            "amount": 3000000,
+            "deed": "100"
+        },
+        {
+            "code": "i11",
+            "name": "Azad B Shahi",
+            "nid_name": "Abul Kalam Azad",
+            "category": "MuDaraba",
+            "amount": 1500000,
+            "deed": "100"
+        },
+        {
+            "code": "i12",
+            "name": "Sujan paka",
+            "nid_name": "Md. Suzan",
+            "category": "MuDaraba",
+            "amount": 150000,
+            "deed": "80"
+        },
+        {
+            "code": "i13",
+            "name": "Habib b IPS",
+            "nid_name": null,
+            "category": "MuDaraba",
+            "amount": 700000,
+            "deed": "80"
+        },
+        {
+            "code": "i14",
+            "name": "Masud PK",
+            "nid_name": "Md Masud Ahmed",
+            "category": "MuDaraba",
+            "amount": 1300000,
+            "deed": "80"
+        },
+        {
+            "code": "i15",
+            "name": "Amin",
+            "nid_name": "Aminul Islam",
+            "category": "MuDaraba",
+            "amount": 1000000,
+            "deed": "80"
+        },
+        {
+            "code": "i16",
+            "name": "Amin MA",
+            "nid_name": "Mst Mahfuza Khatun",
+            "category": "MuDaraba",
+            "amount": 95000,
+            "deed": "80"
+        },
+        {
+            "code": "i17",
+            "name": "Rafique B (amin)",
+            "nid_name": "Mohammad Rafiqul Islam",
+            "category": "MuDaraba",
+            "amount": 50000,
+            "deed": "80"
+        },
+        {
+            "code": "i18",
+            "name": "Aziz B",
+            "nid_name": "Md. Azizul Islam",
+            "category": "MuDaraba",
+            "amount": 1300000,
+            "deed": "80"
+        },
+        {
+            "code": "i19",
+            "name": "Asma Apu",
+            "nid_name": "Asma Akther",
+            "category": "MuDaraba",
+            "amount": 500000,
+            "deed": "80"
+        },
+        {
+            "code": "i20",
+            "name": "Anty Dotala (Ma)",
+            "nid_name": "Shahnaz Begum",
+            "category": "MuDaraba",
+            "amount": 300000,
+            "deed": "80"
+        },
+        {
+            "code": "i21",
+            "name": "MA",
+            "nid_name": "Nurun Nahar",
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": "60"
+        },
+        {
+            "code": "i22",
+            "name": "Khalammi",
+            "nid_name": "Samsun Nahar",
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": "60"
+        },
+        {
+            "code": "i23",
+            "name": "Hasi bu",
+            "nid_name": "Aseya Begum",
+            "category": "MuDaraba",
+            "amount": 200000,
+            "deed": "60"
+        },
+        {
+            "code": "i24",
+            "name": "Tunu Apu",
+            "nid_name": "Sabeha Yasmin",
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": "60"
+        },
+        {
+            "code": "i25",
+            "name": "Mou Apu (moni)",
+            "nid_name": "Maliha Yasmin (Mukta)",
+            "category": "MuDaraba",
+            "amount": 750000,
+            "deed": "60"
+        },
+        {
+            "code": "i26",
+            "name": "Halima Anty",
+            "nid_name": "Halima Anty",
+            "category": "MuDaraba",
+            "amount": 2610000,
+            "deed": "60"
+        },
+        {
+            "code": "i27",
+            "name": "Fatema binte A Rajjak",
+            "nid_name": "Fatema binte A Rajjak",
+            "category": "MuDaraba",
+            "amount": 200000,
+            "deed": "60"
+        },
+        {
+            "code": "i28",
+            "name": "Banat Madrasa",
+            "nid_name": "Banat Madrasa",
+            "category": "MuDaraba",
+            "amount": 1150000,
+            "deed": "60"
+        },
+        {
+            "code": "i29",
+            "name": "Hedayet Vabi",
+            "nid_name": null,
+            "category": "MuDaraba",
+            "amount": 500000,
+            "deed": "60"
+        },
+        {
+            "code": "i30",
+            "name": "Hena Apu",
+            "nid_name": null,
+            "category": "MuDaraba",
+            "amount": 700000,
+            "deed": "60"
+        },
+        {
+            "code": "i31",
+            "name": "Nabila",
+            "nid_name": "Farzana Rabi Nabila",
+            "category": "MuDaraba",
+            "amount": 2550000,
+            "deed": "60"
+        },
+        {
+            "code": "i32",
+            "name": "Momotaj Begum",
+            "nid_name": "Momotaj Begum",
+            "category": "MuDaraba",
+            "amount": 550000,
+            "deed": "60"
+        },
+        {
+            "code": "i33",
+            "name": "Alauddin U",
+            "nid_name": "Alauddin Ahmed",
+            "category": "MuDaraba",
+            "amount": 5000000,
+            "deed": "60"
+        },
+        {
+            "code": "i34",
+            "name": "M Mamun b",
+            "nid_name": "Abdullah Al Mamun",
+            "category": "MuDaraba",
+            "amount": 4000000,
+            "deed": "60"
+        },
+        {
+            "code": "i35",
+            "name": "Billah",
+            "nid_name": "Md Mobassir Billah",
+            "category": "MuDaraba",
+            "amount": 2000000,
+            "deed": "60"
+        },
+        {
+            "code": "i36",
+            "name": "Billah boro bhai",
+            "nid_name": "Mohammad Mustanasar Billah",
+            "category": "MuDaraba",
+            "amount": 600000,
+            "deed": "60"
+        },
+        {
+            "code": "i37",
+            "name": "Billah Wife",
+            "nid_name": "Khadizatul Kubra Mim",
+            "category": "MuDaraba",
+            "amount": 300000,
+            "deed": "60"
+        },
+        {
+            "code": "i38",
+            "name": "Mashud",
+            "nid_name": "S M Mashudul Islam",
+            "category": "MuDaraba",
+            "amount": 1150000,
+            "deed": "60"
+        },
+        {
+            "code": "i39",
+            "name": "Fouzia Sultana (Mashud)",
+            "nid_name": "Fouzia Sultana",
+            "category": "MuDaraba",
+            "amount": 2000000,
+            "deed": "60"
+        },
+        {
+            "code": "i40",
+            "name": "Laboni",
+            "nid_name": "Sabiha Akter",
+            "category": "MuDaraba",
+            "amount": 1550000,
+            "deed": "60"
+        },
+        {
+            "code": "i41",
+            "name": "Ruma (Mashud)",
+            "nid_name": "Hafizur Rahman Molla",
+            "category": "MuDaraba",
+            "amount": 700000,
+            "deed": "60"
+        },
+        {
+            "code": "i42",
+            "name": "Jony",
+            "nid_name": "Muzibur Rahman",
+            "category": "MuDaraba",
+            "amount": 500000,
+            "deed": "60"
+        },
+        {
+            "code": "i43",
+            "name": "Jas",
+            "nid_name": "Jahangir Alom Sumon",
+            "category": "MuDaraba",
+            "amount": 1100000,
+            "deed": null
+        },
+        {
+            "code": "i44",
+            "name": "Nurul Kabir u",
+            "nid_name": "Md. Nurul Kabir",
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": "60"
+        },
+        {
+            "code": "i45",
+            "name": "Nasir B nur b",
+            "nid_name": "Md. Nasir Uddin",
+            "category": "MuDaraba",
+            "amount": 2000000,
+            "deed": "60"
+        },
+        {
+            "code": "i46",
+            "name": "Zahir b Rampura",
+            "nid_name": "Zahirul Islam",
+            "category": "MuDaraba",
+            "amount": 4950000,
+            "deed": "60"
+        },
+        {
+            "code": "i47",
+            "name": "Foysal B",
+            "nid_name": "Md. Abdullah Faisal",
+            "category": "MuDaraba",
+            "amount": 2400000,
+            "deed": "60"
+        },
+        {
+            "code": "i48",
+            "name": "Tajul Islam U",
+            "nid_name": "Shelina Islam",
+            "category": "MuDaraba",
+            "amount": 1400000,
+            "deed": "60"
+        },
+        {
+            "code": "i49",
+            "name": "Mamun B (Rasel B)",
+            "nid_name": "Mohammad Mahfuzur Rahman Mamun",
+            "category": "MuDaraba",
+            "amount": 600000,
+            "deed": "60"
+        },
+        {
+            "code": "i50",
+            "name": "Shaila Rasel B Sis",
+            "nid_name": "Shaila Ruhul",
+            "category": "MuDaraba",
+            "amount": 1000000,
+            "deed": "60"
+        },
+        {
+            "code": "i51",
+            "name": "Akkas B",
+            "nid_name": "Akkas Ali Khan",
+            "category": "MuDaraba",
+            "amount": 400000,
+            "deed": "60"
+        },
+        {
+            "code": "i52",
+            "name": "Shahadat B",
+            "nid_name": "MD Shahadat Hossain Khan",
+            "category": "MuDaraba",
+            "amount": 500000,
+            "deed": "60"
+        },
+        {
+            "code": "i53",
+            "name": "Musa",
+            "nid_name": "Abu Musha Gazi",
+            "category": "MuDaraba",
+            "amount": 400000,
+            "deed": "60"
+        },
+        {
+            "code": "i54",
+            "name": "Musa 2nd",
+            "nid_name": "Abu Musha Gazi 2nd",
+            "category": "MuDaraba",
+            "amount": 50000,
+            "deed": "60"
+        },
+        {
+            "code": "i55",
+            "name": "Rajib b (saiful islam)",
+            "nid_name": "Md Razibul Hassan (Razu)",
+            "category": "MuDaraba",
+            "amount": 1500000,
+            "deed": "60"
+        },
+        {
+            "code": "i56",
+            "name": "Saiful Sks",
+            "nid_name": "Md. Shaiful Isalm",
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": "60"
+        },
+        {
+            "code": "i57",
+            "name": "Zakir Uncle (Bashabo)",
+            "nid_name": "Zakir Hossain Bhuyan",
+            "category": "MuDaraba",
+            "amount": 2800000,
+            "deed": "60"
+        },
+        {
+            "code": "i58",
+            "name": "Anis B (masud)",
+            "nid_name": null,
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": "60"
+        },
+        {
+            "code": "i59",
+            "name": "Tayaba",
+            "nid_name": "Salma Pervin Tania",
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": "60"
+        },
+        {
+            "code": "i60",
+            "name": "Bappy B",
+            "nid_name": null,
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": "60"
+        },
+        {
+            "code": "i61",
+            "name": "Anwar Noor Ma in law",
+            "nid_name": "Monoara Begum",
+            "category": "MuDaraba",
+            "amount": 200000,
+            "deed": "60"
+        },
+        {
+            "code": "i62",
+            "name": "Jasmine Mohsin Sis",
+            "nid_name": "Jesmin Akter",
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": "60"
+        },
+        {
+            "code": "i63",
+            "name": "Ayesha Mohsin Sis",
+            "nid_name": "Umme Aisha Akter",
+            "category": "MuDaraba",
+            "amount": 200000,
+            "deed": "60"
+        },
+        {
+            "code": "i64",
+            "name": "Salma Apu (mohsin)",
+            "nid_name": "Umme Salma Akter",
+            "category": "MuDaraba",
+            "amount": 600000,
+            "deed": "60"
+        },
+        {
+            "code": "i65",
+            "name": "Shakil (Sakib PK)",
+            "nid_name": "Md Shakil Ahmmed",
+            "category": "MuDaraba",
+            "amount": 600000,
+            "deed": "60"
+        },
+        {
+            "code": "i66",
+            "name": "Delower B A kaiyum db",
+            "nid_name": "Md Delower Hossain",
+            "category": "MuDaraba",
+            "amount": 500000,
+            "deed": "60"
+        },
+        {
+            "code": "i67",
+            "name": "Tahia",
+            "nid_name": null,
+            "category": "MuDaraba",
+            "amount": 350000,
+            "deed": "60"
+        },
+        {
+            "code": "i68",
+            "name": "Junayed",
+            "nid_name": "Md. Zoanid Bin Noor",
+            "category": "MuDaraba",
+            "amount": 990000,
+            "deed": "60"
+        },
+        {
+            "code": "i69",
+            "name": "Josna Apu",
+            "nid_name": "Jinnatun Nesa",
+            "category": "MuDaraba",
+            "amount": 800000,
+            "deed": "60"
+        },
+        {
+            "code": "i70",
+            "name": "Delwar B Wife (yasin )",
+            "nid_name": null,
+            "category": "MuDaraba",
+            "amount": 1000000,
+            "deed": "60"
+        },
+        {
+            "code": "i71",
+            "name": "Delwar B (yasin )",
+            "nid_name": "Md. Delwar Sardar",
+            "category": "MuDaraba",
+            "amount": 1300000,
+            "deed": "60"
+        },
+        {
+            "code": "i72",
+            "name": "Fatema Pakhi Apu (dulal)",
+            "nid_name": "Kaniz Fatema Pakhi",
+            "category": "MuDaraba",
+            "amount": 250000,
+            "deed": "60"
+        },
+        {
+            "code": "i73",
+            "name": "Dulal B (yasin baba)",
+            "nid_name": "Md Dulal Sarder",
+            "category": "MuDaraba",
+            "amount": 600000,
+            "deed": "60"
+        },
+        {
+            "code": "i74",
+            "name": "Jubayer",
+            "nid_name": "Mirza Jubiear",
+            "category": "MuDaraba",
+            "amount": 2200000,
+            "deed": "60"
+        },
+        {
+            "code": "i75",
+            "name": "Jubayer Wife",
+            "nid_name": "Jannatul Ferdous Jannati",
+            "category": "MuDaraba",
+            "amount": 150000,
+            "deed": "60"
+        },
+        {
+            "code": "i76",
+            "name": "Jaynab Jubayer Sis in law",
+            "nid_name": "Mehjabin Zainab",
+            "category": "MuDaraba",
+            "amount": 200000,
+            "deed": "60"
+        },
+        {
+            "code": "i77",
+            "name": "Mala Anty (mubin)",
+            "nid_name": "Mala Akter",
+            "category": "MuDaraba",
+            "amount": 4000000,
+            "deed": "60"
+        },
+        {
+            "code": "i78",
+            "name": "Mou (mubin)",
+            "nid_name": "Sabrina Tabassom Mou",
+            "category": "MuDaraba",
+            "amount": 2000000,
+            "deed": "60"
+        },
+        {
+            "code": "i79",
+            "name": "Bipu",
+            "nid_name": "A K M Ashifur Rahman",
+            "category": "MuDaraba",
+            "amount": 2700000,
+            "deed": "60"
+        },
+        {
+            "code": "i80",
+            "name": "Sumon B (masud)",
+            "nid_name": "Syed Mohammad Sumon",
+            "category": "MuDaraba",
+            "amount": 500000,
+            "deed": "60"
+        },
+        {
+            "code": "i81",
+            "name": "Jamal B (monnu)",
+            "nid_name": "Jamal hossain",
+            "category": "MuDaraba",
+            "amount": 300000,
+            "deed": "60"
+        },
+        {
+            "code": "i82",
+            "name": "Badsha B",
+            "nid_name": "Badsha",
+            "category": "MuDaraba",
+            "amount": 500000,
+            "deed": "60"
+        },
+        {
+            "code": "i83",
+            "name": "Taim",
+            "nid_name": "Nasrin Sultana",
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": "60"
+        },
+        {
+            "code": "i84",
+            "name": "Afsana Apu",
+            "nid_name": "Afsana Begum",
+            "category": "MuDaraba",
+            "amount": 0,
+            "deed": "60"
+        },
+        {
+            "code": "i85",
+            "name": "Asha Apu (Adiba)",
+            "nid_name": "Noor Jannatul Asha",
+            "category": "MuDaraba",
+            "amount": 1300000,
+            "deed": "60"
+        },
+        {
+            "code": "i86",
+            "name": "Aslamuddin B (abu humayra)",
+            "nid_name": "Md Aslam Uddin",
+            "category": "MuDaraba",
+            "amount": 150000,
+            "deed": "60"
+        },
+        {
+            "code": "i87",
+            "name": "Rownok Apu",
+            "nid_name": "Maliha Mehjabin Rownok",
+            "category": "MuDaraba",
+            "amount": 50000,
+            "deed": "60"
+        },
+        {
+            "code": "i88",
+            "name": "Maw Zahir B",
+            "nid_name": "MD Jahorul Islam",
+            "category": "MuDaraba",
+            "amount": 800000,
+            "deed": "60"
+        },
+        {
+            "code": "i89",
+            "name": "Hemayet B",
+            "nid_name": "Hemayet Uddin",
+            "category": "MuDaraba",
+            "amount": 500000,
+            "deed": "60"
+        },
+        {
+            "code": "i90",
+            "name": "Hira Apu (bipu)",
+            "nid_name": "Tahmena Rahman",
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": "60"
+        },
+        {
+            "code": "i91",
+            "name": "Rakib JF",
+            "nid_name": "Md Shahidul Islam",
+            "category": "MuDaraba",
+            "amount": 450000,
+            "deed": "60"
+        },
+        {
+            "code": "i92",
+            "name": "Safia Begum",
+            "nid_name": "Safia Begum",
+            "category": "MuDaraba",
+            "amount": 500000,
+            "deed": "60"
+        },
+        {
+            "code": "i93",
+            "name": "Ferdousi Apu (junayed)",
+            "nid_name": "Ferdoushi Akter",
+            "category": "MuDaraba",
+            "amount": 2100000,
+            "deed": "60"
+        },
+        {
+            "code": "i94",
+            "name": "Amena Apu Madrasa",
+            "nid_name": "Amena Akter",
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": "60"
+        },
+        {
+            "code": "i95",
+            "name": "Laboni 2",
+            "nid_name": "Sabiha Akter 2nd",
+            "category": "MuDaraba",
+            "amount": 150000,
+            "deed": "60"
+        },
+        {
+            "code": "i96",
+            "name": "Nipa (socib Vabi)",
+            "nid_name": "Nipa Hakim",
+            "category": "MuDaraba",
+            "amount": 400000,
+            "deed": "60"
+        },
+        {
+            "code": "i97",
+            "name": "Rana (DTF)",
+            "nid_name": "Md Anis",
+            "category": "MuDaraba",
+            "amount": 450000,
+            "deed": "60"
+        },
+        {
+            "code": "i98",
+            "name": "Fariha Islam Moury",
+            "nid_name": "Fariha Islam Moury",
+            "category": "MuDaraba",
+            "amount": 400000,
+            "deed": "60"
+        },
+        {
+            "code": "i99",
+            "name": "Ayaj",
+            "nid_name": "Ayaz Ishmam",
+            "category": "MuDaraba",
+            "amount": 50000,
+            "deed": "60"
+        },
+        {
+            "code": "i100",
+            "name": "Mashud 2",
+            "nid_name": "S M Mashudul Islam 2nd",
+            "category": "MuDaraba",
+            "amount": 250000,
+            "deed": "60"
+        },
+        {
+            "code": "i101",
+            "name": "Rokhsana (Jubayer)",
+            "nid_name": "Rokhsana",
+            "category": "MuDaraba",
+            "amount": 450000,
+            "deed": "60"
+        },
+        {
+            "code": "i102",
+            "name": "Welfare Fund",
+            "nid_name": "Welfare Fund",
+            "category": "MuDaraba",
+            "amount": 888500,
+            "deed": "60"
+        },
+        {
+            "code": "i103",
+            "name": "Masuma Begum (jubayer Fufu)",
+            "nid_name": "Masuma Begum",
+            "category": "MuDaraba",
+            "amount": 350000,
+            "deed": "60"
+        },
+        {
+            "code": "i104",
+            "name": "Abdullah Yusha (Yahia b)",
+            "nid_name": "Abdullah Yusha",
+            "category": "MuDaraba",
+            "amount": 110000,
+            "deed": "60"
+        },
+        {
+            "code": "i105",
+            "name": "Foysal B Relative",
+            "nid_name": "Nazmun Nahar",
+            "category": "MuDaraba",
+            "amount": 200000,
+            "deed": "60"
+        },
+        {
+            "code": "i106",
+            "name": "Tanjina Afrin",
+            "nid_name": "Tanjina Afrin",
+            "category": "MuDaraba",
+            "amount": 700000,
+            "deed": "60"
+        },
+        {
+            "code": "i107",
+            "name": "Shanjina Shaharin",
+            "nid_name": "Shanjina Shaharin",
+            "category": "MuDaraba",
+            "amount": 400000,
+            "deed": "60"
+        },
+        {
+            "code": "i108",
+            "name": "Khadiza Begum Ratna",
+            "nid_name": "Khadiza Begum Ratna",
+            "category": "MuDaraba",
+            "amount": 900000,
+            "deed": "60"
+        },
+        {
+            "code": "i109",
+            "name": "Fuad B Nur Bag",
+            "nid_name": "Shahriar Fuad",
+            "category": "MuDaraba",
+            "amount": 250000,
+            "deed": "60"
+        },
+        {
+            "code": "i110",
+            "name": "A Mannan B",
+            "nid_name": "Shabana",
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": null
+        },
+        {
+            "code": "i111",
+            "name": "Md Abid Molla",
+            "nid_name": "Md Abid Molla",
+            "category": "MuDaraba",
+            "amount": 50000,
+            "deed": null
+        },
+        {
+            "code": "i112",
+            "name": "Most Shahara Bhanu",
+            "nid_name": "Most Shahara Bhanu",
+            "category": "MuDaraba",
+            "amount": 1000000,
+            "deed": null
+        },
+        {
+            "code": "i113",
+            "name": "Mosarrof Hossain",
+            "nid_name": "Mosarrof Hossain",
+            "category": "MuDaraba",
+            "amount": 1000000,
+            "deed": null
+        },
+        {
+            "code": "i114",
+            "name": "Mohammad Ehsanul Hasan",
+            "nid_name": "Mohammad Ehsanul Hasan",
+            "category": "MuDaraba",
+            "amount": 50000,
+            "deed": null
+        },
+        {
+            "code": "i115",
+            "name": "Musa 3rd",
+            "nid_name": "Abu Musha Gazi 3rd",
+            "category": "MuDaraba",
+            "amount": 200000,
+            "deed": null
+        },
+        {
+            "code": "i116",
+            "name": "Jannatul Ferdous",
+            "nid_name": "Jannatul Ferdous",
+            "category": "MuDaraba",
+            "amount": 400000,
+            "deed": null
+        },
+        {
+            "code": "i117",
+            "name": "Nargis Sultana (Nusaiba)",
+            "nid_name": "Nargis Sultana",
+            "category": "MuDaraba",
+            "amount": 550000,
+            "deed": null
+        },
+        {
+            "code": "i118",
+            "name": "Md Mahadi Hasan",
+            "nid_name": "Md Mahadi Hasan",
+            "category": "MuDaraba",
+            "amount": 900000,
+            "deed": null
+        },
+        {
+            "code": "i119",
+            "name": "Lata Chowdhury",
+            "nid_name": "Lata Chowdhury",
+            "category": "MuDaraba",
+            "amount": 500000,
+            "deed": null
+        },
+        {
+            "code": "i120",
+            "name": "Muhammad Reaz Uddin",
+            "nid_name": "Muhammad Reaz Uddin",
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": null
+        },
+        {
+            "code": "i121",
+            "name": "Abul Khayer",
+            "nid_name": "Abul Khayer",
+            "category": "MuDaraba",
+            "amount": 200000,
+            "deed": null
+        },
+        {
+            "code": "i122",
+            "name": "Tarannum Tanha",
+            "nid_name": "Tarannum Tanha",
+            "category": "MuDaraba",
+            "amount": 200000,
+            "deed": null
+        },
+        {
+            "code": "i123",
+            "name": "Naim Accounts",
+            "nid_name": "MD Naimuddin",
+            "category": "MuDaraba",
+            "amount": 50000,
+            "deed": null
+        },
+        {
+            "code": "i124",
+            "name": "Sakib Hossain (Shitol)",
+            "nid_name": "Sakib Hossain",
+            "category": "MuDaraba",
+            "amount": 800000,
+            "deed": null
+        },
+        {
+            "code": "i125",
+            "name": "Zahirul Azim 2",
+            "nid_name": "Zahirul Azim 2",
+            "category": "MuDaraba",
+            "amount": 500000,
+            "deed": null
+        },
+        {
+            "code": "i126",
+            "name": "Sangida Akter Sinigdha",
+            "nid_name": "Sangida Akter Sinigdha",
+            "category": "MuDaraba",
+            "amount": 500000,
+            "deed": null
+        },
+        {
+            "code": "i127",
+            "name": "Maolana Md Mohiuddin",
+            "nid_name": "Maolana Md Mohiuddin",
+            "category": "MuDaraba",
+            "amount": 400000,
+            "deed": null
+        },
+        {
+            "code": "i128",
+            "name": "Lata Chowdhury",
+            "nid_name": "Lata Chowdhury",
+            "category": "MuDaraba",
+            "amount": 400000,
+            "deed": null
+        },
+        {
+            "code": "i129",
+            "name": "Rumana Akter Moriom",
+            "nid_name": "Rumana Akter Moriom",
+            "category": "MuDaraba",
+            "amount": 2000000,
+            "deed": null
+        },
+        {
+            "code": "i130",
+            "name": "Sakib Fragrance",
+            "nid_name": "Md Sakib Ahmed",
+            "category": "MuDaraba",
+            "amount": 100000,
+            "deed": null
+        },
+        {
+            "code": "i131",
+            "name": "Muhammad",
+            "nid_name": "Nahid Parvez",
+            "category": "MuDaraba",
+            "amount": 4895000,
+            "deed": "100"
+        },
+        {
+            "code": "i132",
+            "name": "Yusha B",
+            "nid_name": "MD Ushan Rahman",
+            "category": "MuDaraba",
+            "amount": 8755000,
+            "deed": "100"
+        },
+        {
+            "code": "i133",
+            "name": "Shamim d.bhai",
+            "nid_name": "Md Nawshad Alam",
+            "category": "MuDaraba",
+            "amount": 2000000,
+            "deed": "80"
+        },
+        {
+            "code": "i134",
+            "name": "Masud B Inv",
+            "nid_name": "AKM Masud Alam",
+            "category": "MuDaraba",
+            "amount": 1400000,
+            "deed": "80"
+        },
+        {
+            "code": "i135",
+            "name": "Shuvo b",
+            "nid_name": null,
+            "category": "MuDaraba",
+            "amount": 5020000,
+            "deed": "80"
+        },
+        {
+            "code": "i136",
+            "name": "Abbu Yusha B",
+            "nid_name": "Md Nazibar Rahman",
+            "category": "MuDaraba",
+            "amount": 1850000,
+            "deed": "60"
+        },
+        {
+            "code": "i137",
+            "name": "Ammu Yusha B",
+            "nid_name": "Jahan Ara Yasmin",
+            "category": "MuDaraba",
+            "amount": 1315000,
+            "deed": "60"
+        },
+        {
+            "code": "i138",
+            "name": "Koni Vabi",
+            "nid_name": "Husnahur Yasmin",
+            "category": "MuDaraba",
+            "amount": 350000,
+            "deed": "60"
+        },
+        {
+            "code": "i139",
+            "name": "Babu Tishan",
+            "nid_name": "Mohammad Nafiur Rahman (Tishan)",
+            "category": "MuDaraba",
+            "amount": 50000,
+            "deed": "60"
+        },
+        {
+            "code": "i140",
+            "name": "Ritu Mama",
+            "nid_name": null,
+            "category": "MuDaraba",
+            "amount": 1450000,
+            "deed": "60"
+        },
+        {
+            "code": "i141",
+            "name": "Maw Habibullah ( Harun B)",
+            "nid_name": "Habibullah",
+            "category": "MuDaraba",
+            "amount": 65000,
+            "deed": "60"
+        },
+        {
+            "code": "i142",
+            "name": "Harun B malibag",
+            "nid_name": null,
+            "category": "MuDaraba",
+            "amount": 35000,
+            "deed": "60"
+        },
+        {
+            "code": "i143",
+            "name": "Nurul Haq B",
+            "nid_name": null,
+            "category": "MuDaraba",
+            "amount": 400000,
+            "deed": "60"
+        },
+        {
+            "code": "i144",
+            "name": "Zahir B Ziko",
+            "nid_name": "Zahirul Azim",
+            "category": "MuDaraba",
+            "amount": 450000,
+            "deed": "60"
+        },
+        {
+            "code": "i145",
+            "name": "Mehedi B",
+            "nid_name": "Mehedi Hassan",
+            "category": "MuDaraba",
+            "amount": 2000000,
+            "deed": "60"
+        },
+        {
+            "code": "i146",
+            "name": "Monika Murshida",
+            "nid_name": "Monika Murshida",
+            "category": "MuDaraba",
+            "amount": 300000,
+            "deed": "60"
+        },
+        {
+            "code": "i147",
+            "name": "Tashikul Alam (duke)",
+            "nid_name": "Md Tasiqul Alam Khan",
+            "category": "MuDaraba",
+            "amount": 1000000,
+            "deed": "60"
+        },
+        {
+            "code": "i148",
+            "name": "Maw Abdullah",
+            "nid_name": "Md Abdullah",
+            "category": "MuDaraba",
+            "amount": 1700000,
+            "deed": "60"
+        },
+        {
+            "code": "i149",
+            "name": "Shariful Haque Tauhid",
+            "nid_name": "A K M Shariful Haque Taohid",
+            "category": "MuDaraba",
+            "amount": 4000000,
+            "deed": "60"
+        },
+        {
+            "code": "i150",
+            "name": "Ha Mim Muhammad Molla",
+            "nid_name": "Ha Mim Muhammad Molla",
+            "category": "MuDaraba",
+            "amount": 500000,
+            "deed": "60"
+        },
+        {
+            "code": "i151",
+            "name": "Md Abdul Khaleque",
+            "nid_name": "Md Abdul Khaleque",
+            "category": "MuDaraba",
+            "amount": 500000,
+            "deed": null
+        },
+        {
+            "code": "i152",
+            "name": "Mufti Arif B",
+            "nid_name": "Ruhul Amin",
+            "category": "MuDaraba",
+            "amount": 0,
+            "deed": null
+        },
+        {
+            "code": "i153",
+            "name": "Farzana Haq Lipa",
+            "nid_name": "Farzana Haq",
+            "category": "MuDaraba",
+            "amount": 200000,
+            "deed": null
+        },
+        {
+            "code": "i154",
+            "name": "Gazi Rashedul Islam (navid)",
+            "nid_name": "Gazi Rashedul Islam",
+            "category": "MuDaraba",
+            "amount": 2000000,
+            "deed": null
+        },
+        {
+            "code": "i155",
+            "name": "(Mehedi b Wife)",
+            "nid_name": "Tanjusa Tasnim",
+            "category": "MuDaraba",
+            "amount": 1000000,
+            "deed": null
+        },
+        {
+            "code": "i156",
+            "name": "Morsheda Akter Monika",
+            "nid_name": "Morsheda Akter Monika",
+            "category": "MuDaraba",
+            "amount": 200000,
+            "deed": null
+        },
+        {
+            "code": "i501",
+            "name": "Imran",
+            "nid_name": "Imran",
+            "category": "MuRabaha",
+            "amount": 3205000,
+            "deed": "100"
+        },
+        {
+            "code": "i502",
+            "name": "Siddik U (mohsin)",
+            "nid_name": "Md Siddikur Rahman",
+            "category": "MuRabaha",
+            "amount": 7000000,
+            "deed": "100"
+        },
+        {
+            "code": "i503",
+            "name": "Kashem B",
+            "nid_name": "Abul Kashem",
+            "category": "MuRabaha",
+            "amount": 1500000,
+            "deed": "100"
+        },
+        {
+            "code": "i504",
+            "name": "Zakir B (imran)",
+            "nid_name": "Zakir Hossain",
+            "category": "MuRabaha",
+            "amount": 1200000,
+            "deed": "100"
+        },
+        {
+            "code": "i505",
+            "name": "Kajol Apu (Sabbir)",
+            "nid_name": "Md Sabbir Hossain",
+            "category": "MuRabaha",
+            "amount": 2500000,
+            "deed": "100"
+        },
+        {
+            "code": "i506",
+            "name": "Asma Akter Anty",
+            "nid_name": "Asma Akter",
+            "category": "MuRabaha",
+            "amount": 200000,
+            "deed": "100"
+        },
+        {
+            "code": "i507",
+            "name": "Mohsin",
+            "nid_name": "Mohsin Habib",
+            "category": "MuRabaha",
+            "amount": 300000,
+            "deed": null
+        }
+    ],
+    "sectors": [
+        {
+            "code": "s01",
+            "name": "PK M",
+            "amount": 3865000
+        },
+        {
+            "code": "s02",
+            "name": "DTF",
+            "amount": 3600000
+        },
+        {
+            "code": "s03",
+            "name": "Poshra",
+            "amount": 8649000
+        },
+        {
+            "code": "s04",
+            "name": "SKS",
+            "amount": 6080000
+        },
+        {
+            "code": "s05",
+            "name": "JFT",
+            "amount": 9242000
+        },
+        {
+            "code": "s06",
+            "name": "JF Online",
+            "amount": 2650000
+        },
+        {
+            "code": "s07",
+            "name": "Bike Décor",
+            "amount": 2400000
+        },
+        {
+            "code": "s08",
+            "name": "Moto Craft",
+            "amount": 6636450
+        },
+        {
+            "code": "s09",
+            "name": "JFMR",
+            "amount": 9125000
+        },
+        {
+            "code": "s10",
+            "name": "China House BD",
+            "amount": 44950000
+        },
+        {
+            "code": "s11",
+            "name": "Bike X",
+            "amount": 51816050
+        },
+        {
+            "code": "s12",
+            "name": "Dubai",
+            "amount": 13420000
+        },
+        {
+            "code": "s13",
+            "name": "EiD Inv PB",
+            "amount": 1130000
+        },
+        {
+            "code": "s14",
+            "name": "PT",
+            "amount": 0
+        },
+        {
+            "code": "s15",
+            "name": "PC",
+            "amount": 895000
+        },
+        {
+            "code": "s16",
+            "name": "A\/R",
+            "amount": 1025000
+        }
+    ]
+}

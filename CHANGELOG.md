@@ -1,5 +1,35 @@
 # Changelog
 
+## 2027-01-02 — December 2026 master data import (Excel lists)
+
+The user-provided December 2026 Excel lists — 163 investors with their codes
+(i01–i156 MuDaraba + i501–i507 MuRabaha, NID names, categories, opening
+balances) and the 16 sectors with s-codes — are now part of the repo and
+import automatically on `php artisan migrate` (migration
+`2027_01_02_000001_import_december_2026_master_data`):
+৳165,483,500 of investor capital = ৳165,483,500 allocated to sectors,
+reconciled.
+
+- New columns: `investors.nid_name`, `investors.category` (MuDaraba /
+  MuRabaha), `sectors.sector_code` (s01–s16) — all nullable, no behavior
+  change; the profit engine ignores them for now.
+- Opening balances are transaction-backed (2026-12-01 `add` rows), the same
+  shape `OpeningBalanceService` produces — the distribution engine reads
+  transactions, so December 2026 can be finalized directly.
+- Deed ratios are carried over from the January 2026 data by
+  whitespace-insensitive name match (134 of 163). The 29 new investors
+  default to 100 — review them on the Investors page (slider) before
+  finalizing a month.
+- The import is idempotent and non-destructive: existing investors (matched
+  by `investor_code`) and sectors (matched by name, blank `sector_code`
+  filled in) are never modified — safe on the VPS after a backup-dump
+  restore. Re-run manually with
+  `php artisan db:seed --class=December2026Seeder --force`.
+- Data file: `database/seeders/december_2026_data.json` (extracted from the
+  Excel files). The data import self-skips in the `testing` environment so
+  the Pest suite keeps its empty-database fixtures; covered instead by
+  `tests/Feature/December2026ImportTest.php` (3 tests). Suite: 66 passing.
+
 ## 2027-01-01 — Recovery command `mudaraba:restore-business-data`
 
 The inverse of `mudaraba:reset-business-data` — non-destructive recovery of

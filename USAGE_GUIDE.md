@@ -83,6 +83,25 @@ Every investor has a **unique, permanent ID** in the format `i01`, `i02`, `i03` 
   investor is deactivated (soft-delete). It is the key used by the Opening
   Balances Excel import to match rows, so keep it stable.
 
+### The December 2026 master import (already in your database)
+
+Your December 2026 Excel lists are built into the system: migration
+`2027_01_02_000001` imports them automatically on
+`php artisan migrate` — 163 investors (`i01`–`i156` MuDaraba,
+`i501`–`i507` MuRabaha) with NID names and categories, 16 sectors with
+`s`-codes, and both sides reconciled at ৳165,483,500. Opening balances are
+recorded as 2026-12 transactions, so the December 2026 profit month can be
+finalized directly.
+
+Two things to review after the import:
+
+1. **Deed ratios of the 29 new investors** (they were not in the January
+   2026 data, so no tier was known — they default to 100). Check them on
+   the Investors page and set each one with the slider.
+2. The import never overwrites existing investors or sectors — if your
+   database already holds records for the same codes, those stay as they
+   are (safe after a backup restore).
+
 ---
 
 ## Step 1: Add Investment from Investors
