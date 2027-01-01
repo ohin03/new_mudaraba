@@ -60,6 +60,8 @@ Ask (if not already known): which server, is this first install or an update, an
 
 1. Confirm scope explicitly: everything business-side goes, logins stay. Get a fresh dump first (Mode D) — the command takes its own `pg_dump` copy into `storage/app/private/backups/` when `pg_dump` is available, and **refuses to run** without one unless `--skip-backup` is passed.
 2. Run on the VPS: `bash reset-production.sh` (pulls code via `vps-pull-deploy.sh`, dumps to `/root/mudaraba-backups/`, resets, smoke-checks) — or SSH + `php artisan mudaraba:reset-business-data --force` after a manual dump.
+
+**Login recovery (non-destructive):** if the user cannot log in ("Invalid username or password"), run `php artisan mudaraba:ensure-superadmin` — it reports the user's state (status/soft-delete), creates the superadmin if the users table was wiped, and repairs only on explicit flags (`--activate` fixes status to `Active`, `--password=` resets a password, `--restore` un-deletes). Business data is never touched; `--dry-run` reports only. Users wiped by `migrate:fresh` are recreated with the `Mudaraba@2026` default.
 3. The command prints a per-table verification report and **fails loudly** if any business table is not empty or a preserved table changed; it writes a `reset_business_data` audit entry (entity `system`) with a full row-count snapshot as `before_data`.
 4. Dashboard KPIs are cached for 5 minutes — the command flushes the cache itself; if the browser still shows old numbers, hard-refresh.
 

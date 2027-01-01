@@ -1,5 +1,16 @@
 # Changelog
 
+## 2027-01-01 — Login repair command `mudaraba:ensure-superadmin`
+
+Non-destructive recovery for the "Invalid username or password" case:
+reports the user's login-relevant state (status/role/soft-delete), creates the
+superadmin if the users table was wiped, and — only with explicit flags —
+fixes a non-`Active` status (`--activate`), resets a forgotten password
+(`--password=`), restores a soft-deleted user (`--restore`), or reports only
+(`--dry-run`). Business data is never touched. See USAGE_GUIDE troubleshooting.
+Tests: `tests/Feature/EnsureSuperadminTest.php` (7 tests incl. real login via
+the route after repair). Suite: 53 passing.
+
 ## 2027-01-01 — Parity restored on main + transaction-backed opening balances
 
 `main` briefly lost the legacy-parity profit distribution (a PR merge resolved

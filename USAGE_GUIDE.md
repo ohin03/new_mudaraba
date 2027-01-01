@@ -495,6 +495,31 @@ Either:
 - No investments have been added yet (Step 1)
 - The cache hasn't expired (5-min TTL) — wait or run `php artisan cache:clear`
 
+### Cannot log in ("Invalid username or password")
+
+Login requires the username, a matching password (bcrypt in `password_hash`),
+and `status` set to exactly `Active` (case-sensitive) — soft-deleted users can
+never log in. Diagnose first:
+
+```powershell
+php artisan tinker
+>>> App\Models\User::withTrashed()->where('username','E0001')->first()?->only('username','status','role','deleted_at')
+```
+
+Then repair with the non-destructive command (never touches business data):
+
+```powershell
+php artisan mudaraba:ensure-superadmin                                   # report + create if missing
+php artisan mudaraba:ensure-superadmin --activate                        # fix status to "Active"
+php artisan mudaraba:ensure-superadmin --password=NewPass123             # reset a forgotten password
+php artisan mudaraba:ensure-superadmin --restore                         # bring back a soft-deleted user
+php artisan mudaraba:ensure-superadmin --dry-run                         # report only
+```
+
+If the users table was wiped (e.g. by `migrate:fresh`), the command recreates
+`E0001 / Mudaraba@2026`. Failed attempts are rate-limited to 5 per minute —
+wait 60 seconds before retrying.
+
 ### Investor profit numbers don't match expectations
 
 1. Check that the Est. Profit (a) and Actual Profit (b) totals match your sector profit entries
