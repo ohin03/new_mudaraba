@@ -121,7 +121,13 @@ class ProfitCalculatorService
         }
 
         if ($totalInvestment <= 0) {
-            throw new \RuntimeException('Total investment is zero — cannot compute ratios');
+            throw new \RuntimeException(
+                'Total investment is zero — no investment transactions found for the eligible '
+                .'investors up to '.$profitMonth.'. Record each investor\'s capital as investment '
+                .'transactions (Investment page, or Opening Balances which create them '
+                .'automatically; mudaraba:backfill-opening-transactions fixes existing balances) '
+                .'before finalizing.'
+            );
         }
 
         // ── Per-investor distribution (legacy columns e, f, g, h, i) ─────

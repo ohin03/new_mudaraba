@@ -1,5 +1,24 @@
 # Changelog
 
+## 2027-01-01 — Parity restored on main + transaction-backed opening balances
+
+`main` briefly lost the legacy-parity profit distribution (a PR merge resolved
+toward the pre-parity tree); it is restored by merging `5302fc85` back in.
+
+- **Opening balances now create investment transactions** (`OpeningBalanceService`):
+  saving investor capital manually or via Excel import reconciles the ledger
+  to a balancing `add`/`withdraw` transaction dated to the investor's profit
+  start month — the distribution engine reads transactions up to the month
+  (legacy rule), so ledger-only capital would otherwise finalize as zero.
+- **Finalize stops gracefully** when total investment is zero: `/profit/sector`
+  now redirects with the actionable message instead of a 500; nothing is saved.
+- **New command** `mudaraba:backfill-opening-transactions` (`--dry-run`,
+  `--month=`) repairs existing ledger-only balances; it skips any investor
+  that already has transactions and is safe to re-run.
+- Tests: `tests/Feature/OpeningBalanceCapitalTest.php` (8 tests: reconcile,
+  idempotency, delta transactions, import, graceful finalize failure,
+  finalize-after-opening-balance, backfill, dry-run). Suite: 46 passing.
+
 ## 2027-01-01 — Profit distribution matches the legacy PHP app
 
 The Laravel profit distribution no longer uses the Excel-derived 8-phase

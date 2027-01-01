@@ -83,34 +83,44 @@ class SectorProfitController extends Controller
         $finalize = $data['finalize'] ?? false;
         $userId = $request->user()->id;
 
-        DB::transaction(function () use ($data, $month, $finalize, $userId) {
-            foreach ($data['items'] as $item) {
-                if ((float) $item['estimated_profit'] === 0.0 && (float) ($item['actual_profit'] ?? 0) === 0.0) {
-                    continue;
+        try {
+            DB::transaction(function () use ($data, $month, $finalize, $userId) {
+                foreach ($data['items'] as $item) {
+                    if ((float) $item['estimated_profit'] === 0.0 && (float) ($item['actual_profit'] ?? 0) === 0.0) {
+                        continue;
+                    }
+
+                    MonthlySectorProfit::updateOrCreate(
+                        [
+                            'sector_id' => $item['sector_id'],
+                            'profit_month' => $month,
+                        ],
+                        [
+                            'estimated_profit' => $item['estimated_profit'],
+                            'actual_profit' => $item['actual_profit'] ?? 0,
+                            'status' => $finalize ? SectorProfitStatus::Finalized : SectorProfitStatus::Draft,
+                            'transaction_date' => now(),
+                            'finalized_by' => $finalize ? $userId : null,
+                            'finalized_at' => $finalize ? now() : null,
+                            'created_by' => $userId,
+                        ],
+                    );
                 }
 
-                MonthlySectorProfit::updateOrCreate(
-                    [
-                        'sector_id' => $item['sector_id'],
-                        'profit_month' => $month,
-                    ],
-                    [
-                        'estimated_profit' => $item['estimated_profit'],
-                        'actual_profit' => $item['actual_profit'] ?? 0,
-                        'status' => $finalize ? SectorProfitStatus::Finalized : SectorProfitStatus::Draft,
-                        'transaction_date' => now(),
-                        'finalized_by' => $finalize ? $userId : null,
-                        'finalized_at' => $finalize ? now() : null,
-                        'created_by' => $userId,
-                    ],
-                );
-            }
-
-            // When finalizing, run the profit distribution
-            if ($finalize) {
-                $this->profitCalculator->calculate($month, $userId);
-            }
-        });
+                // When finalizing, run the profit distribution
+                if ($finalize) {
+                    $this->profitCalculator->calculate($month, $userId);
+                }
+            });
+        } catch (\RuntimeException $e) {
+            // Distribution stopped with a clear reason (e.g. no investment
+            // transactions for the eligible investors). The transaction has
+            // already rolled back — nothing was saved. Show the message
+            // instead of a 500 error page.
+            return redirect()
+                ->back()
+                ->with('error', $e->getMessage());
+        }
 
         $action = $finalize ? 'finalized' : 'saved as draft';
         $monthLabel = date('F, Y', strtotime($month));

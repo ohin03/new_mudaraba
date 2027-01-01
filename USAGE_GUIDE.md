@@ -434,6 +434,26 @@ manually in the table, or by importing an Excel file.
    - Do **not** edit the Investor ID / Name / Current columns.
 3. Save and click **Import**.
 
+### How investor capital reaches the profit engine
+
+The profit distribution computes each investor's share from their
+**investment transactions up to the month** (the legacy rule), not from the
+ledger directly. Saving an opening balance (manually or via import)
+therefore also **creates a matching investment transaction** for the
+difference, dated to the investor's profit start month — so the capital is
+visible to the distribution immediately.
+
+For balances entered **before** this behaviour existed (ledger-only rows),
+run the one-time repair command on the server:
+
+```bash
+php artisan mudaraba:backfill-opening-transactions          # apply
+php artisan mudaraba:backfill-opening-transactions --dry-run # preview only
+```
+
+It creates one balancing `add` transaction per affected investor and skips
+anyone who already has transactions. Nothing is deleted.
+
 **How rows are matched** — automatically, no manual mapping:
 
 | Situation | Result |
