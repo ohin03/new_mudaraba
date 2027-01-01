@@ -51,8 +51,16 @@ Ask (if not already known): which server, is this first install or an update, an
 
 ## Mode E — Restore
 
-1. Never restore over the live DB directly. `pg_restore` into a **scratch database** first, verify (table count, investor rows, latest monthly profit summary matches the dump's date), then swap with the user's confirmation.
-2. `pull-from-vps.sh` also pulls the live `.env` down in plaintext — handle `env-from-vps.txt` carefully and don't commit it.
+1. First try `mudaraba:restore-business-data` — the inverse of `mudaraba:reset-business-data`, and the scripted version of the scratch-database procedure below. Two sources:
+   - **A pre-reset dump** (pg_dump custom format — the one `reset-production.sh` / the reset command wrote):
+     `php artisan mudaraba:restore-business-data /root/mudaraba-backups/pre-reset-20261230-205827.dump`
+     Flow: takes its own pre-restore safety dump of the live DB → restores the backup into a scratch database → migrates the scratch forward to the current schema (so older-schema backups — with retained earnings — restore cleanly) → prints a per-table report of the backup contents (`--dry-run` reports only) → copies the business rows into the live DB (insert-missing only, ids preserved, user references pointing at users that no longer exist are nulled) → fixes sequences → audits `restore_business_data` with before/after counts. `--with-users` additionally brings back users/employees that are missing (e.g. after a `migrate:fresh` wiped logins — original password hashes included; existing users are never modified). Login E0001 is verified/created at the end (`--username=` overrides).
+   - **The repo's January 2026 opening state** (no dump available, any driver incl. SQLite):
+     `php artisan mudaraba:restore-business-data --january`
+     Creates the 158 real investors (i-codes), 16 sectors, M/Y director, opening investment + sector-allocation transactions, January profit rows (finalized) and empty profit dues — the same shape `January2026Seeder` writes, but insert-missing only.
+   Rails: safety backup first (refuses without one unless `--skip-backup`), refuses non-empty business tables unless `--force` (audit_logs exempt — the reset's own entry never blocks), `--dry-run` inspects only. Requires PostgreSQL for the dump path; run as root on the VPS if the app DB user cannot `CREATE DATABASE` (the command falls back to `sudo -u postgres`).
+2. Manual fallback (or when the dump must be inspected outside the app): never restore over the live DB directly. `pg_restore` into a **scratch database** first, verify (table count, investor rows, latest monthly profit summary matches the dump's date), then swap with the user's confirmation. Remember a pre-2027-01-01 dump has retained-earnings tables/columns the current schema dropped — `--data-only` restores fail on them; let `mudaraba:restore-business-data` migrate the scratch, or run pending migrations on the scratch DB yourself.
+3. `pull-from-vps.sh` also pulls the live `.env` down in plaintext — handle `env-from-vps.txt` carefully and don't commit it.
 
 ## Mode F — Full business-data reset (keep logins)
 

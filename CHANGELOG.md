@@ -1,5 +1,38 @@
 # Changelog
 
+## 2027-01-01 — Recovery command `mudaraba:restore-business-data`
+
+The inverse of `mudaraba:reset-business-data` — non-destructive recovery of
+business data (investors, sectors, directors, transactions, opening balances,
+ledgers, monthly profits, adjustments, audit trail) after a reset or an
+accidental wipe. Existing users, employees, menus and permissions are never
+modified or deleted.
+
+Two sources:
+
+- **A pg_dump backup** (custom format — e.g. the pre-reset dump
+  `reset-production.sh` keeps in `/root/mudaraba-backups/` or the reset
+  command's own copy in `storage/app/private/backups/`):
+  `php artisan mudaraba:restore-business-data <dump>`. The dump is restored
+  into a scratch database and migrated forward to the current schema first,
+  so backups from older schemas (with retained earnings) restore cleanly.
+  `--with-users` additionally restores users/employees that are missing —
+  e.g. after `migrate:fresh` wiped logins — with their original password
+  hashes; existing logins are never overwritten.
+- **The repo's January 2026 opening state** (no dump available, works on
+  SQLite too): `--january` creates the 158 real investors, 16 sectors, M/Y
+  director, transaction-backed opening balances and the finalized January
+  profit rows — insert-missing only.
+
+Safety rails: takes its own pre-restore safety backup and refuses without
+one (`--skip-backup` to override), refuses non-empty business tables unless
+`--force` (audit history never blocks), `--dry-run` inspects only, restores
+write a `restore_business_data` audit entry with before/after counts, and
+the E0001 login is verified/created at the end. Tests:
+`tests/Feature/RestoreBusinessDataTest.php` (10 tests incl. real login after
+restore, id-preserving copy from a scratch connection, original password
+hash recovery). Suite: 63 passing.
+
 ## 2027-01-01 — Login repair command `mudaraba:ensure-superadmin`
 
 Non-destructive recovery for the "Invalid username or password" case:

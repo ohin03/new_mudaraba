@@ -399,8 +399,21 @@ It backs up the database first (pg_dump), then runs
 
 After the reset every list is empty and every balance is 0. Log in with the
 **existing** credentials and start adding investors from scratch. To restore
-the pre-reset data if ever needed, use the printed dump with `pg_restore`
-into a scratch database first — never over the live DB directly.
+the pre-reset data, use the dump the reset printed (or `/root/mudaraba-backups/`
+on the VPS) with the non-destructive recovery command:
+
+```bash
+php artisan mudaraba:restore-business-data /root/mudaraba-backups/pre-reset-20261230-205827.dump
+php artisan mudaraba:restore-business-data --dry-run ...   # inspect the backup first
+php artisan mudaraba:restore-business-data ... --with-users # also restore missing logins
+php artisan mudaraba:restore-business-data --january        # no dump? repo opening state
+```
+
+It takes its own safety backup of the live DB first, restores the dump into a
+scratch database migrated to the current schema, shows what the backup
+contains, and copies the business rows back — existing users, menus and
+permissions are never modified (missing users come back only with
+`--with-users`, keeping their original passwords).
 
 > This is different from the Month Reset page (deletes one month's
 > calculation) and from the dev-only `CleanStartSeeder` (which would also
