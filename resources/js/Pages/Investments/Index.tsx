@@ -5,7 +5,7 @@ import { AuthenticatedLayout } from "@/Components/layout";
 import {
     Card, CardContent, CardDescription, CardHeader, CardTitle,
     Button, Badge, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-    Combobox, type ComboboxOption,
+    Combobox, type ComboboxOption, MonthPicker, DatePicker,
 } from "@/Components/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/Components/ui";
 import {
@@ -239,30 +239,27 @@ export default function InvestmentsIndex({ transactions, investors, filters, can
                                         {errors.amount && <p className="text-xs text-danger">{errors.amount}</p>}
                                     </div>
 
-                                    {/* Transaction month + date */}
+                                    {/* Transaction month (month/year dropdown) + date (calendar) */}
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="space-y-2">
                                             <Label htmlFor="transaction_month">Month *</Label>
-                                            <Input
+                                            <MonthPicker
                                                 id="transaction_month"
-                                                type="date"
                                                 value={data.transaction_month}
-                                                onChange={(e) => setData("transaction_month", e.target.value)}
-                                                className="font-num"
+                                                onChange={(v) => setData("transaction_month", v)}
                                             />
+                                            {errors.transaction_month && <p className="text-xs text-danger">{errors.transaction_month}</p>}
                                         </div>
                                         <div className="space-y-2">
                                             <Label htmlFor="transaction_date">Date *</Label>
-                                            <Input
+                                            <DatePicker
                                                 id="transaction_date"
-                                                type="date"
                                                 value={data.transaction_date}
-                                                onChange={(e) => setData("transaction_date", e.target.value)}
-                                                className="font-num"
+                                                onChange={(v) => setData("transaction_date", v)}
                                             />
+                                            {errors.transaction_date && <p className="text-xs text-danger">{errors.transaction_date}</p>}
                                         </div>
                                     </div>
-                                    {errors.transaction_date && <p className="text-xs text-danger">{errors.transaction_date}</p>}
 
                                     {/* Backdate warning */}
                                     {!canBackdate && (
