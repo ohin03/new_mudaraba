@@ -146,7 +146,7 @@ export default function InvestmentsIndex({ transactions, investors, filters, can
                         <Card>
                             <CardHeader>
                                 <CardTitle>New Transaction</CardTitle>
-                                <CardDescription>Record an add or return</CardDescription>
+                                <CardDescription>Record an invest or return</CardDescription>
                             </CardHeader>
                             <CardContent>
                                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -204,7 +204,7 @@ export default function InvestmentsIndex({ transactions, investors, filters, can
                                                         : "border-border hover:border-success/40",
                                                 )}
                                             >
-                                                <ArrowUpCircle className="size-4" /> Add
+                                                <ArrowUpCircle className="size-4" /> Invest
                                             </button>
                                             <button
                                                 type="button"
@@ -295,7 +295,7 @@ export default function InvestmentsIndex({ transactions, investors, filters, can
                                         ) : (
                                             <>
                                                 {data.type === "add" ? <ArrowUpCircle className="size-4" /> : <ArrowDownCircle className="size-4" />}
-                                                Record {data.type === "add" ? "Add" : "Return"}
+                                                Record {data.type === "add" ? "Invest" : "Return"}
                                             </>
                                         )}
                                     </Button>
@@ -329,7 +329,7 @@ export default function InvestmentsIndex({ transactions, investors, filters, can
                                             <SelectTrigger><SelectValue placeholder="All types" /></SelectTrigger>
                                             <SelectContent>
                                                 <SelectItem value="all">All types</SelectItem>
-                                                <SelectItem value="add">Add only</SelectItem>
+                                                <SelectItem value="add">Invest only</SelectItem>
                                                 <SelectItem value="withdraw">Return only</SelectItem>
                                             </SelectContent>
                                         </Select>
@@ -382,7 +382,7 @@ export default function InvestmentsIndex({ transactions, investors, filters, can
                                                         </TableCell>
                                                         <TableCell>
                                                             {tx.type === "add" ? (
-                                                                <Badge variant="success"><ArrowUpCircle className="size-3" /> Add</Badge>
+                                                                <Badge variant="success"><ArrowUpCircle className="size-3" /> Invest</Badge>
                                                             ) : (
                                                                 <Badge variant="danger"><ArrowDownCircle className="size-3" /> Return</Badge>
                                                             )}
